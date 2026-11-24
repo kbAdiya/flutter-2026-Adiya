@@ -144,7 +144,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _showMessage('Camera permission is limited');
       return;
     }
-
   }
 
   Future<void> _showPermissionDialog() async {

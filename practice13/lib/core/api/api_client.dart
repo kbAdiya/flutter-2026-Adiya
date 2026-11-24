@@ -20,9 +20,7 @@ class ApiClient {
     this.host = 'jsonplaceholder.typicode.com',
   });
 
-  ApiClient.standard(SecureStore store)
-      : this(http.Client(), store);
-
+  ApiClient.standard(SecureStore store) : this(http.Client(), store);
 
   Future<Map<String, String>> get headers async {
     final String? token = await _store.readToken();

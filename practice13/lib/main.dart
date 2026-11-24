@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+// import 'features/users/fake_user_repository.dart';
 import 'core/api/api_client.dart';
 import 'features/users/user_repository.dart';
 import 'features/users/users_model.dart';
@@ -27,8 +28,9 @@ Future<void> main() async {
 
   final api = ApiClient.standard(secureStore);
   final cache = UsersCache();
-  final repository = UserRepository(api, cache);
-
+  final UserRepository repository = HttpUserRepository(api, cache);
+  // // final UserRepository repository = FakeUserRepository();
+  // final UserRepository repository = FakeUserRepository(fail: true);
   runApp(
     MultiProvider(
       providers: [

@@ -10,3 +10,21 @@ I moved HTTP client creation into ApiClient to remove the direct HTTP package de
 I temporarily added an HTTP import to users_screen.dart
 to verify that the script detects architecture violations.
 After removing the import, the script produced no output.
+
+## Level 2 — Interfaces and Fakes
+
+I separated UserRepository into an interface and two implementations: HttpUserRepository and FakeUserRepository.
+
+UsersModel already received its repository through the constructor in the previous practice. AuthModel and SettingsModel also used constructor dependency injection, so no additional changes were needed in these models.
+
+Without dependency injection, the first step I would not be able to write in the "NoConnection sets error" test is:
+
+`final model = UsersModel(FakeUserRepository(fail: true));`
+
+If the model created its own HTTP repository, I would not be able to replace it with a fake repository that simulates a connection error.
+
+The main.dart file is the composition root. It chooses which repository implementation is passed to UsersModel.
+
+FakeUserRepository is implemented in lib and exported through test/fakes so that the same implementation can be used for both demo mode and unit tests.
+
+I verified that the application can display two fake users without using the real API.
