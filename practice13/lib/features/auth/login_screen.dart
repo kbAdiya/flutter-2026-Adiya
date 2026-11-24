@@ -4,6 +4,10 @@ import 'package:provider/provider.dart';
 import '../users/users_model.dart';
 import 'auth_model.dart';
 
+import '../users/widgets/email_field.dart';
+import '../users/widgets/password_field.dart';
+import '../users/widgets/login_button.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -40,6 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       await auth.login(_emailController.text.trim(), _passwordController.text);
+
       await usersModel.load();
     } catch (error) {
       if (!mounted) {
@@ -66,69 +71,17 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(Icons.lock, size: 80, color: Colors.deepPurple),
-
                 const SizedBox(height: 24),
-
                 const Text(
                   'Welcome Back',
                   style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
                 ),
-
                 const SizedBox(height: 32),
-
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Enter your email';
-                    }
-
-                    if (!value.contains('@')) {
-                      return 'Enter a valid email';
-                    }
-
-                    return null;
-                  },
-                ),
-
+                EmailField(controller: _emailController),
                 const SizedBox(height: 16),
-
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Password',
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.length < 8) {
-                      return 'Minimum 8 characters';
-                    }
-
-                    return null;
-                  },
-                ),
-
+                PasswordField(controller: _passwordController),
                 const SizedBox(height: 24),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: auth.loading ? null : _login,
-                    child: auth.loading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Login'),
-                  ),
-                ),
+                LoginButton(loading: auth.loading, onLogin: _login),
               ],
             ),
           ),

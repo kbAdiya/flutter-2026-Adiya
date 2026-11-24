@@ -3,20 +3,20 @@ import 'package:provider/provider.dart';
 
 import '../auth/auth_model.dart';
 import '../users/users_model.dart';
+import '../users/user.dart';
 import 'settings_model.dart';
 import '../profile/profile_screen.dart';
+
+import '../users/widgets/city_filter.dart';
+import '../users/widgets/sign_out_tile.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    final settings = context.watch<SettingsModel>();
-    final usersModel = context.watch<UsersModel>();
-
+  List<String> _getCities(List<User> users) {
     final List<String> cities = [];
 
-    for (final user in usersModel.items) {
+    for (final user in users) {
       final city = user.address.city;
 
       if (!cities.contains(city)) {
@@ -25,6 +25,17 @@ class SettingsScreen extends StatelessWidget {
     }
 
     cities.sort();
+
+    return cities;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<SettingsModel>();
+    final usersModel = context.watch<UsersModel>();
+    final auth = context.read<AuthModel>();
+
+    final List<String> cities = _getCities(usersModel.items);
 
     String? selectedCity = settings.city;
 
@@ -45,34 +56,15 @@ class SettingsScreen extends StatelessWidget {
               settings.setDark(value);
             },
           ),
-
           const SizedBox(height: 24),
-
-          DropdownButtonFormField<String>(
-            initialValue: selectedCity,
-            decoration: const InputDecoration(
-              labelText: 'Filter by city',
-              border: OutlineInputBorder(),
-            ),
-            items: [
-              const DropdownMenuItem<String>(
-                value: '',
-                child: Text('All cities'),
-              ),
-              for (final city in cities)
-                DropdownMenuItem<String>(value: city, child: Text(city)),
-            ],
+          CityFilter(
+            cities: cities,
+            selectedCity: selectedCity,
             onChanged: (value) {
-              if (value == null || value.isEmpty) {
-                settings.setCity(null);
-              } else {
-                settings.setCity(value);
-              }
+              settings.setCity(value);
             },
           ),
-
           const SizedBox(height: 24),
-
           ListTile(
             leading: const Icon(Icons.person),
             title: const Text('My Profile'),
@@ -88,24 +80,8 @@ class SettingsScreen extends StatelessWidget {
               );
             },
           ),
-
           const SizedBox(height: 32),
-
-          ListTile(
-            leading: const Icon(Icons.logout, color: Colors.red),
-            title: const Text('Sign out'),
-            onTap: () async {
-              final auth = context.read<AuthModel>();
-
-              await auth.logout();
-
-              if (!context.mounted) {
-                return;
-              }
-
-              Navigator.pop(context);
-            },
-          ),
+          SignOutTile(onLogout: auth.logout),
         ],
       ),
     );

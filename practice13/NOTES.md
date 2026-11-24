@@ -39,3 +39,13 @@ All tests run without real network requests or disk access.
 I temporarily removed error assignment from UsersModel.load().
 The "NoConnection sets error" test failed as expected.
 After restoring the code, all seven tests passed again.
+
+## Level 4 — Extract Widgets
+
+I extracted UsersHeader, UserList, UserTile, ErrorView, EmptyState and OfflineBanner into separate StatelessWidgets.
+
+A separate widget can have a const constructor, its own rebuild scope, and can appear independently in Flutter DevTools. It can also be tested separately, unlike a simple helper method.
+
+I added a widget test that verifies the offline error message, the Retry button and the loading indicator.
+
+I temporarily changed the Retry button label to "Try again". The widget test failed as expected. After restoring the original label, all eight tests passed.
