@@ -1,4 +1,7 @@
 import 'dart:io';
+import 'dart:convert';
+
+import 'user_test.dart' show userJson;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -77,6 +80,27 @@ void main() {
       await expectLater(
         repository.getById(99),
         throwsA(isA<NoConnectionException>()),
+      );
+    });
+
+    test('invalid lat throws BadResponseException', () async {
+      // Arrange
+      final Map<String, dynamic> json = jsonDecode(userJson);
+
+      json['address']['geo']['lat'] = -37.3159;
+
+      final client = MockClient((request) async {
+        return http.Response(jsonEncode([json]), 200);
+      });
+
+      final api = ApiClient(client, FakeSecureStore());
+
+      final repository = HttpUserRepository(api, UsersCache());
+
+      // Act and Assert
+      await expectLater(
+        repository.getAll(),
+        throwsA(isA<BadResponseException>()),
       );
     });
   });

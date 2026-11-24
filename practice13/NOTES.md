@@ -60,3 +60,57 @@ practice.
 
 The existing validation, navigation, authentication,
 URL launching and token copying functionality was preserved.
+
+## Level 5 — Read a Trace
+
+### Reproducing the bug
+
+I intentionally changed the latitude of user 1 from a String to a double in FakeUserRepository.
+
+Expected value: `"lat": "-37.3159"`
+
+Incorrect value: `"lat": -37.3159"`
+
+### Stack trace
+
+```text
+Unhandled Exception: type 'double' is not a subtype of type 'String' in type cast
+#0 new Geo.fromJson (package:practice11/features/users/user.dart:9:37)
+#1 new Address.fromJson (package:practice11/features/users/user.dart:40:16)
+#2 new User.fromJson (package:practice11/features/users/user.dart:88:24)
+#3 FakeUserRepository.getAll (package:practice11/features/users/fake_user_repository.dart:66:34)
+<asynchronous suspension>
+#4 UsersModel.load (package:practice11/features/users/users_model.dart:29:22)
+<asynchronous suspension>
+```
+
+### Stack trace analysis
+
+**Message:** The application received a double when a String was expected.
+
+**First frame:** Geo.fromJson in user.dart, line 9, column 37.
+
+**Path:** Geo.fromJson → Address.fromJson → User.fromJson → FakeUserRepository.getAll → UsersModel.load.
+
+**Asynchronous suspension:** The execution passed through asynchronous operations in FakeUserRepository.getAll and UsersModel.load.
+
+**Incorrect data:** The address.geo.lat field of user 1 contained a double instead of a String.
+
+### Error handling
+
+Geo.fromJson is the correct place to throw the error because it defines the expected JSON data types. However, it is the wrong place to handle a server response error.
+
+The repository should convert TypeError into BadResponseException so that UsersModel can handle the error and the screen can display an error message instead of producing an unhandled exception.
+
+My HttpUserRepository already implemented this exception mapping in the previous practice.
+
+### Regression tests
+
+I added two tests to reproduce and verify the latitude bug:
+
+- Geo.fromJson throws TypeError when latitude is a double.
+- HttpUserRepository converts invalid latitude data into
+  BadResponseException.
+
+After restoring FakeUserRepository and switching back to
+HttpUserRepository, all 10 tests passed in 7 seconds.
