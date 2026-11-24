@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'users_model.dart';
+import 'widgets/user_form_field.dart';
+import 'widgets/save_user_button.dart';
 
 class NewUserScreen extends StatefulWidget {
   const NewUserScreen({super.key});
@@ -27,6 +29,37 @@ class _NewUserScreenState extends State<NewUserScreen> {
     _usernameController.dispose();
     _emailController.dispose();
     super.dispose();
+  }
+
+  String? _validateName(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter a name';
+    }
+
+    return null;
+  }
+
+  String? _validateUsername(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter a username';
+    }
+
+    return null;
+  }
+
+  String? _validateEmail(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter an email';
+    }
+
+    final bool validEmail = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+        .hasMatch(value.trim());
+
+    if (!validEmail) {
+      return 'Please enter a valid email';
+    }
+
+    return null;
   }
 
   Future<void> _saveUser() async {
@@ -73,73 +106,26 @@ class _NewUserScreenState extends State<NewUserScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            TextFormField(
+            UserFormField(
               controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Name',
-                border: OutlineInputBorder(),
-              ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Please enter a name';
-                }
-                return null;
-              },
+              label: 'Name',
+              validator: _validateName,
             ),
-
             const SizedBox(height: 16),
-
-            TextFormField(
+            UserFormField(
               controller: _usernameController,
-              decoration: const InputDecoration(
-                labelText: 'Username',
-                border: OutlineInputBorder(),
-              ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Please enter a username';
-                }
-                return null;
-              },
+              label: 'Username',
+              validator: _validateUsername,
             ),
-
             const SizedBox(height: 16),
-
-            TextFormField(
+            UserFormField(
               controller: _emailController,
+              label: 'Email',
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                border: OutlineInputBorder(),
-              ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Please enter an email';
-                }
-
-                final bool validEmail = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                    .hasMatch(value.trim());
-
-                if (!validEmail) {
-                  return 'Please enter a valid email';
-                }
-
-                return null;
-              },
+              validator: _validateEmail,
             ),
-
             const SizedBox(height: 24),
-
-            ElevatedButton(
-              onPressed: model.saving ? null : _saveUser,
-              child: model.saving
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Save'),
-            ),
+            SaveUserButton(saving: model.saving, onSave: _saveUser),
           ],
         ),
       ),

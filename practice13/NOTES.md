@@ -49,3 +49,14 @@ A separate widget can have a const constructor, its own rebuild scope, and can a
 I added a widget test that verifies the offline error message, the Retry button and the loading indicator.
 
 I temporarily changed the Retry button label to "Try again". The widget test failed as expected. After restoring the original label, all eight tests passed.
+
+I also extracted widgets from LoginScreen, SettingsScreen,
+NewUserScreen and UserDetailScreen to keep build() methods
+short and readable.
+
+The city filter was extracted from SettingsScreen because
+that is where the filter was implemented in my previous
+practice.
+
+The existing validation, navigation, authentication,
+URL launching and token copying functionality was preserved.
