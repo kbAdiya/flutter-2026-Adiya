@@ -28,3 +28,14 @@ The main.dart file is the composition root. It chooses which repository implemen
 FakeUserRepository is implemented in lib and exported through test/fakes so that the same implementation can be used for both demo mode and unit tests.
 
 I verified that the application can display two fake users without using the real API.
+
+## Level 3 — Unit Tests
+
+I implemented seven unit tests for JSON parsing,
+UsersModel and HTTP exception mapping.
+
+All tests run without real network requests or disk access.
+
+I temporarily removed error assignment from UsersModel.load().
+The "NoConnection sets error" test failed as expected.
+After restoring the code, all seven tests passed again.
