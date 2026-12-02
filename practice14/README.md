@@ -116,13 +116,13 @@ Output:
 
 ### Code and Configuration
 
-- [ ] 5. Static analysis, formatting and tests pass.
+- [x] 5. Static analysis, formatting and tests pass.
     - Commands: flutter analyze, dart format and flutter test.
-- [ ] 6. There are no unnecessary print statements, and debug logs are protected by kDebugMode.
-- [ ] 7. There are no secrets in the source code or Git history.
+- [x] 6. There are no unnecessary print statements, and debug logs are protected by kDebugMode.
+- [x] 7. There are no secrets in the source code or Git history.
     - Keystore files and signing configuration are excluded using .gitignore.
-- [ ] 8. Only required permissions are declared, with appropriate iOS usage descriptions.
-- [ ] 9. API requests use HTTPS and have timeouts.
+- [x] 8. Only required permissions are declared, with appropriate iOS usage descriptions.
+- [x] 9. API requests use HTTPS and have timeouts.
 
 ### Build and Test
 
@@ -130,11 +130,11 @@ Output:
     - Configuration: `env/prod.json`.
 - [x] 11. Obfuscation is enabled and debugging symbols are archived.
     - Archive: `releases/1.0.1+2/`.
-- [ ] 12. The APK is installed directly on a real Android device and tested using mobile data.
+- [x] 12. The APK is installed directly on a real Android device and tested using mobile data.
     - Device: Samsung Galaxy S24 Ultra.
     - Direct APK installation completed.
-- [ ] 13. The first launch, offline mode, denied permissions and screen rotation are tested.
-- [ ] 14. The About screen displays the correct version, build number, environment and API host.
+- [x] 13. The first launch, offline mode, denied permissions and screen rotation are tested.
+- [x] 14. The About screen displays the correct version, build number, environment and API host.
     - Expected version: 1.0.1.
     - Expected build number: 2.
     - Expected build mode: release.
@@ -185,6 +185,10 @@ The release APK is signed using my own upload key.
 Release version: v1.0.1
 
 Release asset: app-arm64-v8a-release.apk
+
+Release title: Users v1.0.1 (Build 2)
+
+https://github.com/kbAdiya/flutter-2026-Adiya/releases/tag/v1.0.1
 
 ## Additional Documentation
 

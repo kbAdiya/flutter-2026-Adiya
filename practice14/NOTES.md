@@ -256,4 +256,4 @@ The generated file is located at:
 
 `build/app/outputs/bundle/release/app-release.aab`
 
-Unlike an APK, an AAB cannot be installed directly on an Android device. It is used for publishing applications through Google Play.
+Unlike an APK, an AAB cannot be installed directly on an Android device. It is used for publishing applications through Google Play. Build result: Successful.
