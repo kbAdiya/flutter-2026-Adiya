@@ -163,3 +163,97 @@ I intentionally removed this permission and built a release APK. The application
 Debug builds can work without this declaration in the main manifest because the debug manifest already includes the INTERNET permission.
 
 After restoring the permission and rebuilding the APK, the network connection worked again.
+
+## Level 5: The release — and the fourteen boxes
+
+### Optimized release build
+
+I built the final release APK using the following command:
+
+```bash
+flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env/prod.json
+```
+
+The build generated three APK files for different processor architectures:
+
+- app-armeabi-v7a-release.apk — 16.4 MB.
+- app-arm64-v8a-release.apk — 19.1 MB.
+- app-x86_64-release.apk — 20.5 MB.
+
+I selected the arm64-v8a APK because my Android phone uses the ARM64 architecture.
+
+### APK size comparison
+
+| Build type | Size |
+|---|---:|
+| Debug APK | 176.97 MiB |
+| Standard release APK | 50.9 MB |
+| Optimized ARM64 release APK | 19.1 MB |
+
+The optimized release APK is approximately 89% smaller than the debug APK.
+
+The split-per-abi option reduces the APK size by including only the libraries required for a specific processor architecture.
+
+### Build issue
+
+During the first optimized release build, the Gradle daemon crashed.
+
+I reduced the maximum number of Gradle workers from 2 to 1 and disabled parallel execution and the persistent Gradle daemon.
+
+After these changes, the release build completed successfully.
+
+### Release archive
+
+I created the `releases/1.0.1+2/` directory and saved the release APK and debugging symbols inside it.
+
+The archive contains:
+
+```text
+releases/
+  1.0.1+2/
+    app-arm64-v8a-release.apk
+    symbols/
+      app.android-arm.symbols
+      app.android-arm64.symbols
+      app.android-x64.symbols
+```
+
+The releases directory is excluded from Git using `.gitignore`.
+
+The archive allows me to keep the release files even after running `flutter clean`.
+
+### Obfuscation and debugging symbols
+
+Obfuscation changes the names of Dart classes, methods and other identifiers to make the compiled code more difficult to understand.
+
+The debugging symbols are necessary to decode obfuscated stack traces.
+
+If the application crashes and I lose the corresponding symbols, it will be difficult to identify the original location of the error.
+
+I can decode a crash stack trace using the following command:
+
+```bash
+flutter symbolize -i crash.txt -d releases/1.0.1+2/symbols/app.android-arm64.symbols
+```
+
+The symbols must correspond to the same build and processor architecture as the APK.
+
+### Real device installation
+
+I transferred the ARM64 release APK to my Samsung Galaxy S24 Ultra and installed it directly from the Downloads folder without using flutter run or flutter install.
+
+The application successfully opened on the real device.
+
+### Android App Bundle
+
+The command for building the production Android App Bundle is:
+
+```bash
+flutter build appbundle --release --dart-define-from-file=env/prod.json
+```
+
+The generated file is located at:
+
+`build/app/outputs/bundle/release/app-release.aab`
+
+Unlike an APK, an AAB cannot be installed directly on an Android device. It is used for publishing applications through Google Play.

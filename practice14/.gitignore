@@ -54,3 +54,6 @@ android/key.properties
 
 # Local environment configuration
 env/*.local.json
+
+# Release archives
+releases/

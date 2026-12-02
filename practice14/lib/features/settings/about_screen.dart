@@ -49,7 +49,10 @@ class AboutScreen extends StatelessWidget {
                 title: const Text('Environment'),
                 subtitle: Text(Env.name),
               ),
-              const ListTile(title: const Text('API host'), subtitle: Text(Env.host)),
+              const ListTile(
+                title: const Text('API host'),
+                subtitle: Text(Env.host),
+              ),
               const Divider(),
               ListTile(
                 title: const Text('Open-source licences'),

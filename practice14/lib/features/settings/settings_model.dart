@@ -13,12 +13,12 @@ class SettingsModel extends ChangeNotifier {
   final void Function(String) onHostChanged;
 
   SettingsModel(
-      this._prefs,
-      this._dark,
-      this._city, {
-        this._host = Env.host,
-        required this.onHostChanged,
-      });
+    this._prefs,
+    this._dark,
+    this._city, {
+    this._host = Env.host,
+    required this.onHostChanged,
+  });
 
   bool get dark {
     return _dark;
