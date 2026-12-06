@@ -13,11 +13,34 @@ class LibraryModel extends ChangeNotifier {
   bool loading = false;
   ApiException? error;
   bool _disposed = false;
+  Future<void>? _loadRequest;
 
-  Future<void> load() async {
-    if (loading) {
-      return;
+  Future<void> load() {
+    return _loadRequest ??= _load().whenComplete(() {
+      _loadRequest = null;
+    });
+  }
+
+  Future<SavedBook> save(SavedBook draft) async {
+    await _loadRequest;
+    final SavedBook saved;
+    if (draft.id.isEmpty) {
+      saved = await _repository.create(draft);
+      books = [saved, ...books];
+    } else {
+      saved = await _repository.update(draft);
+      books = [
+        for (final book in books)
+          if (book.id == saved.id) saved else book,
+      ];
     }
+    if (!_disposed) {
+      notifyListeners();
+    }
+    return saved;
+  }
+
+  Future<void> _load() async {
     loading = true;
     error = null;
     notifyListeners();

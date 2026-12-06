@@ -4,6 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/env.dart';
+import '../library/saved_book.dart';
+import '../library/saved_book_form_screen.dart';
 import 'book.dart';
 import 'book_details.dart';
 import 'widgets/book_cover.dart';
@@ -38,6 +40,18 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     setState(() {
       _details = details;
     });
+  }
+
+  Future<void> _saveBook() async {
+    final book = widget.book;
+    final saved = await SavedBookFormScreen.open(
+      context,
+      SavedBook(bookId: book.workPath ?? book.key, title: book.title),
+    );
+    if (saved != null && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Saved to My Library')));
+    }
   }
 
   Future<void> _openOpenLibrary(String path) async {
@@ -91,6 +105,13 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               _buildDescription(snapshot),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton(
+                  onPressed: _saveBook,
+                  child: const Text('Add to My Library'),
+                ),
+              ),
               if (path != null)
                 Align(
                   alignment: Alignment.centerLeft,
