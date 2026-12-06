@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'core/api/api_client.dart';
 import 'core/env.dart';
 import 'features/catalogue/book_repository.dart';
 import 'features/catalogue/catalogue_model.dart';
@@ -14,7 +15,8 @@ void main() {
   if (Env.useFakes) {
     repository = FakeBookRepository();
   } else {
-    repository = HttpBookRepository.standard();
+    final api = ApiClient.standard(host: Env.catalogueHost);
+    repository = HttpBookRepository(api);
   }
 
   runApp(
