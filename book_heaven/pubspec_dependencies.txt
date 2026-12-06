@@ -1,0 +1,5 @@
+# Add these under dependencies in Flutter-generated pubspec.yaml:
+  http: ^1.3.0
+  provider: ^6.1.2
+# Future phases: flutter_secure_storage, shared_preferences, path_provider,
+# image_picker, permission_handler, url_launcher, package_info_plus.

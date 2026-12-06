@@ -1,0 +1,5 @@
+# Append to flutter-generated .gitignore:
+*.jks
+key.properties
+build/
+.dart_tool/
