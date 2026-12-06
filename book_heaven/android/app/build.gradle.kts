@@ -1,11 +1,22 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val signingPropertiesFile = rootProject.file("key.properties")
+val signingProperties = Properties()
+if (signingPropertiesFile.isFile) {
+    signingPropertiesFile.inputStream().use { signingProperties.load(it) }
+}
+val releaseKeystore = signingProperties.getProperty("storeFile")
+    ?.takeIf { it.isNotBlank() }
+    ?.let { rootProject.file(it) }
+
 android {
-    namespace = "com.example.book_heaven"
+    namespace = "kz.adiya.bookheaven"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,8 +26,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.book_heaven"
+        applicationId = "kz.adiya.bookheaven"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,13 +39,42 @@ android {
         versionName = flutter.versionName
     }
 
-    buildTypes {
-        release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+    signingConfigs {
+        create("release") {
+            storeFile = releaseKeystore
+            storePassword = signingProperties.getProperty("storePassword")
+            keyAlias = signingProperties.getProperty("keyAlias")
+            keyPassword = signingProperties.getProperty("keyPassword")
         }
     }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
+}
+
+val checkReleaseSigning = tasks.register("checkBookHeavenReleaseSigning") {
+    doLast {
+        check(signingPropertiesFile.isFile) {
+            "Create android/key.properties before building a release."
+        }
+        for (property in listOf("storeFile", "storePassword", "keyAlias", "keyPassword")) {
+            check(!signingProperties.getProperty(property).isNullOrBlank()) {
+                "Set $property in android/key.properties before building a release."
+            }
+        }
+        check(releaseKeystore?.isFile == true) {
+            "The release keystore referenced by android/key.properties does not exist."
+        }
+    }
+}
+
+tasks.matching {
+    it.name in listOf("validateSigningRelease", "packageRelease", "packageReleaseBundle")
+}.configureEach {
+    dependsOn(checkReleaseSigning)
 }
 
 kotlin {

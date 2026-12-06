@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/env.dart';
+import '../library/library_model.dart';
 import '../library/saved_book.dart';
 import '../library/saved_book_form_screen.dart';
 import 'book.dart';
@@ -75,6 +77,10 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   Widget build(BuildContext context) {
     final book = widget.book;
     final path = book.workPath;
+    // Rebuild when this book is saved or removed from the library.
+    final alreadySaved = context.select<LibraryModel, bool>(
+      (library) => library.containsBook(book.key),
+    );
     return Scaffold(
       appBar: AppBar(title: const Text('Book details')),
       body: SafeArea(
@@ -108,8 +114,12 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton(
-                  onPressed: _saveBook,
-                  child: const Text('Add to My Library'),
+                  onPressed: alreadySaved ? null : _saveBook,
+                  child: Text(
+                    alreadySaved
+                        ? 'Already in My Library'
+                        : 'Add to My Library',
+                  ),
                 ),
               ),
               if (path != null)

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import 'duplicate_saved_book_exception.dart';
 import 'library_model.dart';
 import 'reading_status.dart';
 import 'saved_book.dart';
@@ -91,13 +92,19 @@ class _SavedBookFormScreenState extends State<SavedBookFormScreen> {
       if (mounted) {
         Navigator.of(context).pop(saved);
       }
+    } on DuplicateSavedBookException {
+      _showSaveError(DuplicateSavedBookException.message);
     } on ApiException catch (error) {
-      if (mounted) {
-        setState(() {
-          _error = error.message;
-          _saving = false;
-        });
-      }
+      _showSaveError(error.message);
+    }
+  }
+
+  void _showSaveError(String message) {
+    if (mounted) {
+      setState(() {
+        _error = message;
+        _saving = false;
+      });
     }
   }
 

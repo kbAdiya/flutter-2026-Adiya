@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
-- Initial BookHeaven proposal, Flutter catalogue starter and test skeleton.
 
-<!-- At week-15 milestone add v1.0.0 with APK. For final add v1.1.0+ with APK. -->
+## 1.0.0 — 2026-12-06
+
+First BookHeaven milestone for Android.
+
+- Browse Open Library by category, search by title or author, and switch between pages of 20 books.
+- See covers, descriptions, and links to Open Library.
+- Save, edit, and delete books in My Library. Track reading status, ratings, notes, and dates. The app checks for an existing copy before saving a book.
+- Sign in with a demo account and restore the session after restarting. Use fake repositories to demonstrate the catalogue and library offline.
+- Retry the initial catalogue request once after a connection error. Show a Retry button if it still fails.
+- Show version, build mode, environment, and API hosts in About. Add BookHeaven's Android icon and splash screen.
+- Package a signed, obfuscated ARM64 APK with matching debug symbols in the local release archive.

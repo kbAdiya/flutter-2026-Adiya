@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
 import '../library/library_screen.dart';
+import '../profile/about_screen.dart';
 import 'book.dart';
 import 'book_details_screen.dart';
 import 'catalogue_category.dart';
@@ -29,7 +30,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        unawaited(context.read<CatalogueModel>().load());
+        unawaited(context.read<CatalogueModel>().loadInitial());
       }
     });
   }
@@ -81,6 +82,18 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       appBar: AppBar(
         title: const Text('BookHeaven'),
         actions: [
+          IconButton(
+            tooltip: 'About',
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => unawaited(
+              Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  settings: const RouteSettings(name: AboutScreen.routeName),
+                  builder: (_) => const AboutScreen(),
+                ),
+              ),
+            ),
+          ),
           if (widget.onSignOut != null)
             IconButton(
               tooltip: 'Sign out',

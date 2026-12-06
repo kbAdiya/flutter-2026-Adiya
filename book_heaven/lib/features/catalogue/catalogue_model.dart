@@ -29,6 +29,8 @@ class CatalogueModel extends ChangeNotifier {
 
   Future<BookDetails> loadDetails(Book book) => _repository.getDetails(book);
 
+  Future<void> loadInitial() => _loadPage(retryConnection: true);
+
   Future<void> load({String? searchQuery, CatalogueCategory? category}) {
     final String nextQuery = searchQuery?.trim() ?? _query;
     final CatalogueCategory nextCategory = category ?? _category;
@@ -56,21 +58,36 @@ class CatalogueModel extends ChangeNotifier {
     await _loadPage();
   }
 
-  Future<void> _loadPage() async {
+  Future<void> _loadPage({bool retryConnection = false}) async {
     final int currentRequest = ++_requestNumber;
     final String requestedQuery = _query;
     final CatalogueCategory requestedCategory = _category;
     final int requestedPage = _page;
+
+    Future<BookPage> search() => _repository.search(
+      requestedQuery,
+      category: requestedCategory,
+      page: requestedPage,
+    );
+
     status = CatalogueStatus.loading;
     error = null;
     notifyListeners();
 
     try {
-      final BookPage result = await _repository.search(
-        requestedQuery,
-        category: requestedCategory,
-        page: requestedPage,
-      );
+      BookPage result;
+      try {
+        result = await search();
+      } on NoConnectionException {
+        if (!retryConnection) {
+          rethrow;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        if (currentRequest != _requestNumber) {
+          return;
+        }
+        result = await search();
+      }
       if (currentRequest != _requestNumber) {
         return;
       }

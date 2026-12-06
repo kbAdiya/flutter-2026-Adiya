@@ -11,14 +11,14 @@
 | `test/`, `docs/`, releases | Adiya | Solo |
 
 ## Workflow
- Work is committed directly to `main` using descriptive commit messages. Pair-only review and minimum contribution share are inapplicable.
+Adiya works on `main` using descriptive commit messages.
 
 ## Contributions
-`git shortlog -sn` output to be pasted before defence. One contributor: Adiya (100%).
+Adiya owns the catalogue, My Library, demo sign-in, and Android release preparation.
 
 ## APIs
-Public catalogue: `https://openlibrary.org` (Open Library Search API).  
-CRUD: MockAPI, resource `/api/v1/savedBooks`. **Complete actual hosted base URL before submission:** `https://YOUR-ID.mockapi.io/api/v1` (placeholder; do not leave it in the final submission).
+- Open Library provides the catalogue through `https://openlibrary.org`.
+- MockAPI stores saved books at `/api/v1/savedBooks`. Supply its project base URL through `MOCK_API_BASE_URL` in the local environment file. [Postman request](docs/Screenshot%202026-12-05%20201121.png)
 
 ## Decisions
 See `docs/decisions.md` (draft). Keep owner/alternative pairs updated during development.

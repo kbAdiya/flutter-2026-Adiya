@@ -8,7 +8,7 @@
 6. Adiya: Fake repositories for offline defence; rejected hardcoded responses inside widgets.
 7. Adiya: Immutable models with JSON helpers; rejected mutable maps throughout UI.
 8. Adiya: Secure storage for token; rejected shared_preferences for secrets.
-9. Adiya: File cache for catalogue; rejected temporary directory for persistent data.
+9. Adiya plans to store the catalogue cache in the app documents directory so it survives a restart. The temporary directory was ruled out because its files can be cleared.
 10. Adiya: Server search with debounce; rejected fetching every book and filtering locally.
 11. Adiya: Explicit `ApiException` types; rejected one generic error for every failure.
-12. Adiya: Solo direct commits; rejected pair PR workflow under instructor-approved exception.
+12. Adiya chose direct commits on `main` for the solo workflow. The alternative was adding a pull request step for each change.

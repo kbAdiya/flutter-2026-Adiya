@@ -17,7 +17,9 @@ class Book {
   final int? coverId;
   final int? editionCount;
 
-  String? get workPath {
+  String? get workPath => workPathFor(key);
+
+  static String? workPathFor(String key) {
     final id = RegExp(r'^(?:/works/)?(OL[0-9]+W)$').firstMatch(key)?.group(1);
     if (id == null) {
       return null;

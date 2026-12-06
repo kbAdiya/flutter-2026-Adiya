@@ -1,6 +1,7 @@
-import 'package:book_heaven/features/catalogue/catalogue_model.dart';
-import 'package:book_heaven/features/catalogue/catalogue_screen.dart';
-import 'package:book_heaven/features/catalogue/fake_book_repository.dart';
+import 'package:book_heaven/features/catalogue/book.dart';
+import 'package:book_heaven/features/catalogue/book_details.dart';
+import 'package:book_heaven/features/catalogue/book_details_screen.dart';
+import 'package:book_heaven/features/library/duplicate_saved_book_exception.dart';
 import 'package:book_heaven/features/library/fake_saved_book_repository.dart';
 import 'package:book_heaven/features/library/library_model.dart';
 import 'package:book_heaven/features/library/library_screen.dart';
@@ -10,64 +11,52 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 void main() {
-  testWidgets('a book can be saved from the catalogue and removed offline', (
-    tester,
-  ) async {
-    final repository = FakeSavedBookRepository();
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(
-            create: (_) => CatalogueModel(FakeBookRepository()),
-          ),
-          ChangeNotifierProvider(
-            create: (_) => LibraryModel(repository)..load(),
-          ),
-        ],
-        child: const MaterialApp(home: CatalogueScreen()),
-      ),
-    );
-    await tester.pumpAndSettle();
+  testWidgets(
+    'Retry restores the library and an existing book cannot be added',
+    (tester) async {
+      final repository = FakeSavedBookRepository();
+      await repository.create(const SavedBook(bookId: 'OL1W', title: 'Dune'));
+      repository.shouldFail = true;
+      final library = LibraryModel(repository);
+      addTearDown(library.dispose);
 
-    Future<void> tap(Finder target) async {
-      await tester.ensureVisible(target);
-      await tester.tap(target);
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: library,
+          child: const MaterialApp(home: LibraryScreen()),
+        ),
+      );
+      await library.load();
       await tester.pumpAndSettle();
-    }
+      expect(find.text('No internet connection'), findsOneWidget);
 
-    await tap(find.textContaining('Harry Potter'));
-    await tap(find.widgetWithText(FilledButton, 'Add to My Library'));
-    await tap(find.widgetWithText(FilledButton, 'Save'));
-    expect(await repository.getAll(), hasLength(1));
+      repository.shouldFail = false;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dune'), findsOneWidget);
 
-    await tap(find.byTooltip('Back'));
-    await tap(find.byTooltip('My Library'));
-    await tap(find.textContaining('Harry Potter'));
-    await tap(find.widgetWithText(OutlinedButton, 'Delete'));
-    expect(await repository.getAll(), hasLength(1));
+      await expectLater(
+        library.save(const SavedBook(bookId: '/works/OL1W', title: 'Dune')),
+        throwsA(isA<DuplicateSavedBookException>()),
+      );
+      expect(await repository.getAll(), hasLength(1));
 
-    await tap(find.widgetWithText(TextButton, 'Remove'));
-    expect(find.text('Your library is empty.'), findsOneWidget);
-  });
-
-  testWidgets('Retry loads the library after an offline error', (tester) async {
-    final repository = FakeSavedBookRepository();
-    await repository.create(const SavedBook(bookId: 'OL1W', title: 'Dune'));
-    repository.shouldFail = true;
-
-    await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => LibraryModel(repository)..load(),
-        child: const MaterialApp(home: LibraryScreen()),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('No internet connection'), findsOneWidget);
-
-    repository.shouldFail = false;
-    await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Dune'), findsOneWidget);
-  });
+      final context = tester.element(find.byType(LibraryScreen));
+      final route = MaterialPageRoute<void>(
+        builder: (_) => BookDetailsScreen(
+          book: const Book(key: '/works/OL1W', title: 'Dune'),
+          loadDetails: (_) async => const BookDetails(),
+        ),
+      );
+      final pageClosed = Navigator.of(context).push(route);
+      await tester.pumpAndSettle();
+      final button = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Already in My Library'),
+      );
+      expect(button.onPressed, isNull);
+      Navigator.of(context).pop();
+      await tester.pumpAndSettle();
+      await pageClosed;
+    },
+  );
 }

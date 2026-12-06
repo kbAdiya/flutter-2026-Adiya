@@ -1,4 +1,4 @@
-package com.example.book_heaven
+package kz.adiya.bookheaven
 
 import io.flutter.embedding.android.FlutterActivity
 
