@@ -1,6 +1,7 @@
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import 'book.dart';
+import 'book_details.dart';
 import 'book_repository.dart';
 import 'catalogue_category.dart';
 
@@ -8,6 +9,19 @@ class HttpBookRepository implements BookRepository {
   HttpBookRepository(this._api);
 
   final ApiClient _api;
+
+  @override
+  Future<BookDetails> getDetails(Book book) async {
+    final path = book.workPath;
+    if (path == null) {
+      throw const BadResponseException('work key');
+    }
+    final data = await _api.get('$path.json');
+    if (data is! Map<String, dynamic>) {
+      throw const BadResponseException('work');
+    }
+    return BookDetails.fromJson(data);
+  }
 
   @override
   Future<BookPage> search(

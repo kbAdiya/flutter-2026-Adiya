@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/api/api_exception.dart';
 import 'book.dart';
+import 'book_details.dart';
 import 'book_repository.dart';
 import 'catalogue_category.dart';
 
@@ -25,6 +26,8 @@ class CatalogueModel extends ChangeNotifier {
   int get page => _page;
   bool get canGoBack => status != CatalogueStatus.loading && _page > 1;
   bool get canGoNext => status == CatalogueStatus.data && _hasNextPage;
+
+  Future<BookDetails> loadDetails(Book book) => _repository.getDetails(book);
 
   Future<void> load({String? searchQuery, CatalogueCategory? category}) {
     final String nextQuery = searchQuery?.trim() ?? _query;

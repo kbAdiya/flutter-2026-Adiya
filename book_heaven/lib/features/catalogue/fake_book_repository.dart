@@ -1,5 +1,6 @@
 import '../../core/api/api_exception.dart';
 import 'book.dart';
+import 'book_details.dart';
 import 'book_repository.dart';
 import 'catalogue_category.dart';
 
@@ -7,6 +8,20 @@ class FakeBookRepository implements BookRepository {
   FakeBookRepository({this.shouldFail = false});
 
   bool shouldFail;
+
+  static const _descriptions = {
+    '/works/OL82563W': 'Harry discovers that he is a wizard and begins his first year at Hogwarts.',
+    '/works/OL45883W': 'Elizabeth Bennet and Mr. Darcy reconsider their first impressions of each other.',
+    '/works/OL27448W': 'Nick Carraway meets a wealthy neighbor whose parties hide a longing for the past.',
+  };
+
+  @override
+  Future<BookDetails> getDetails(Book book) async {
+    if (shouldFail) {
+      throw const BadResponseException('fake response');
+    }
+    return BookDetails(description: _descriptions[book.key]);
+  }
 
   static final _books = <({Book book, CatalogueCategory? genre})>[
     (

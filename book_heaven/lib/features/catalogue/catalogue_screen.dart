@@ -5,8 +5,10 @@ import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
 import 'book.dart';
+import 'book_details_screen.dart';
 import 'catalogue_category.dart';
 import 'catalogue_model.dart';
+import 'widgets/book_cover.dart';
 
 class CatalogueScreen extends StatefulWidget {
   const CatalogueScreen({super.key});
@@ -16,8 +18,6 @@ class CatalogueScreen extends StatefulWidget {
 }
 
 class _CatalogueScreenState extends State<CatalogueScreen> {
-  static const String _detailsRoute = '/catalogue/details';
-
   final _searchController = TextEditingController();
   Timer? _debounce;
 
@@ -217,6 +217,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
 
   Widget _buildBookTile(Book book) {
     return ListTile(
+      leading: BookCover(coverId: book.coverId),
       title: Text(book.title),
       subtitle: Text(book.authorLabel),
       trailing: const Icon(Icons.chevron_right),
@@ -225,26 +226,13 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   }
 
   void _openDetails(Book book) {
+    final model = context.read<CatalogueModel>();
     unawaited(
       Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
-          settings: const RouteSettings(name: _detailsRoute),
-          builder: (context) => Scaffold(
-            appBar: AppBar(title: const Text('Book details')),
-            body: ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                Text(
-                  book.title,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 12),
-                Text('Authors: ${book.authorLabel}'),
-                Text('First published: ${book.firstPublishYear ?? 'Unknown'}'),
-                Text('Editions: ${book.editionCount ?? 'Unknown'}'),
-              ],
-            ),
-          ),
+          settings: const RouteSettings(name: BookDetailsScreen.routeName),
+          builder: (context) =>
+              BookDetailsScreen(book: book, loadDetails: model.loadDetails),
         ),
       ),
     );

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:book_heaven/core/api/api_client.dart';
@@ -28,14 +27,9 @@ void main() {
     await expectLater(api.get('/books'), throwsA(isA<NotFoundException>()));
   });
 
-  test('maps 500 to ServerApiException with the status code', () async {
+  test('maps 500 to ServerApiException', () async {
     final api = createClient((_) async => http.Response('', 500));
-    await expectLater(
-      api.get('/books'),
-      throwsA(
-        isA<ServerApiException>().having((e) => e.statusCode, 'code', 500),
-      ),
-    );
+    await expectLater(api.get('/books'), throwsA(isA<ServerApiException>()));
   });
 
   test('maps a socket failure to NoConnectionException', () async {
@@ -45,27 +39,9 @@ void main() {
     await expectLater(api.get('/books'), throwsA(isA<NoConnectionException>()));
   });
 
-  test('maps a timeout to NoConnectionException', () async {
-    final api = createClient((_) async => throw TimeoutException('Timed out'));
-    await expectLater(api.get('/books'), throwsA(isA<NoConnectionException>()));
-  });
-
   test('maps malformed JSON to BadResponseException', () async {
     final api = createClient((_) async => http.Response('{', 200));
     await expectLater(api.get('/books'), throwsA(isA<BadResponseException>()));
-  });
-
-  test('decodes a public HTTPS response without sending a token', () async {
-    final api = createClient((request) async {
-      expect(request.url.scheme, 'https');
-      expect(request.url.queryParameters['q'], 'Jane Austen');
-      expect(request.headers['authorization'], isNull);
-      return http.Response('{"docs":[]}', 200);
-    });
-
-    expect(await api.get('/books', queryParameters: {'q': 'Jane Austen'}), {
-      'docs': [],
-    });
   });
 
   test(

@@ -17,6 +17,14 @@ class Book {
   final int? coverId;
   final int? editionCount;
 
+  String? get workPath {
+    final id = RegExp(r'^(?:/works/)?(OL[0-9]+W)$').firstMatch(key)?.group(1);
+    if (id == null) {
+      return null;
+    }
+    return '/works/$id';
+  }
+
   String get authorLabel {
     if (authors.isEmpty) {
       return 'Unknown author';

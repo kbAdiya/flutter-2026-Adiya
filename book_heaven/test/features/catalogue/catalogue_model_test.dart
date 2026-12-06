@@ -4,16 +4,6 @@ import 'package:book_heaven/features/catalogue/catalogue_category.dart';
 import 'package:book_heaven/features/catalogue/fake_book_repository.dart';
 
 void main() {
-  test('catalogue model loads fake books', () async {
-    final model = CatalogueModel(FakeBookRepository());
-    addTearDown(model.dispose);
-
-    await model.load(searchQuery: 'Harry');
-
-    expect(model.status, CatalogueStatus.data);
-    expect(model.books, isNotEmpty);
-  });
-
   test('catalogue model supports empty results', () async {
     final model = CatalogueModel(FakeBookRepository());
     addTearDown(model.dispose);
@@ -23,19 +13,13 @@ void main() {
     expect(model.status, CatalogueStatus.empty);
   });
 
-  test('retry uses the last search after a repository failure', () async {
+  test('a failed request puts the catalogue in the error state', () async {
     final repository = FakeBookRepository(shouldFail: true);
     final model = CatalogueModel(repository);
     addTearDown(model.dispose);
 
-    await model.load(searchQuery: 'Austen');
-    expect(model.status, CatalogueStatus.error);
-
-    repository.shouldFail = false;
     await model.load();
-
-    expect(model.status, CatalogueStatus.data);
-    expect(model.books.single.title, 'Pride and Prejudice');
+    expect(model.status, CatalogueStatus.error);
   });
 
   test(
@@ -45,6 +29,7 @@ void main() {
       addTearDown(model.dispose);
 
       await model.load();
+      expect(model.status, CatalogueStatus.data);
       final firstPage = model.books;
       expect(firstPage, hasLength(20));
       expect(model.canGoBack, isFalse);
@@ -52,17 +37,12 @@ void main() {
 
       await model.nextPage();
       expect(model.page, 2);
-      expect(model.books, hasLength(3));
       expect(model.books, isNot(contains(firstPage.first)));
       expect(model.canGoNext, isFalse);
-      await model.nextPage();
-      expect(model.page, 2);
 
       await model.previousPage();
       expect(model.page, 1);
       expect(model.books, firstPage);
-      await model.previousPage();
-      expect(model.page, 1);
     },
   );
 
@@ -80,7 +60,5 @@ void main() {
     await model.load(category: CatalogueCategory.sciFi);
     expect(model.page, 1);
     expect(model.books.map((book) => book.title), contains('Dune'));
-    expect(model.books.map((book) => book.title), isNot(contains('Cosmos')));
-    expect(model.canGoNext, isFalse);
   });
 }

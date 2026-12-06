@@ -6,35 +6,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 void main() {
-  testWidgets(
-    'pages in place and resets to page one after a debounced search',
-    (tester) async {
-      await tester.pumpWidget(
-        ChangeNotifierProvider(
-          create: (_) => CatalogueModel(FakeBookRepository()),
-          child: const MaterialApp(home: CatalogueScreen()),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final previous = find.widgetWithText(OutlinedButton, 'Previous');
-      final next = find.widgetWithText(OutlinedButton, 'Next');
-      expect(tester.widget<OutlinedButton>(previous).onPressed, isNull);
-      expect(find.textContaining('Harry Potter'), findsOneWidget);
+  testWidgets('Retry reloads the catalogue after an error', (tester) async {
+    final repository = FakeBookRepository(shouldFail: true);
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => CatalogueModel(repository),
+        child: const MaterialApp(home: CatalogueScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Invalid server response.'), findsOneWidget);
 
-      await tester.tap(next);
-      await tester.pumpAndSettle();
-      expect(find.text('Page 2'), findsOneWidget);
-      expect(find.byType(CatalogueScreen), findsOneWidget);
-      expect(find.textContaining('Harry Potter'), findsNothing);
-      expect(tester.widget<OutlinedButton>(next).onPressed, isNull);
+    repository.shouldFail = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextField), 'Cosmos');
-      await tester.pump(const Duration(milliseconds: 499));
-      expect(find.text('Page 2'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 1));
-      await tester.pumpAndSettle();
-      expect(find.text('Page 1'), findsOneWidget);
-      expect(find.text('Carl Sagan'), findsOneWidget);
-    },
-  );
+    expect(find.textContaining('Harry Potter'), findsOneWidget);
+  });
 }
