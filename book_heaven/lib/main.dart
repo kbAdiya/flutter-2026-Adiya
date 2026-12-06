@@ -8,6 +8,8 @@ import 'features/catalogue/catalogue_model.dart';
 import 'features/catalogue/catalogue_screen.dart';
 import 'features/catalogue/fake_book_repository.dart';
 import 'features/catalogue/http_book_repository.dart';
+import 'features/library/fake_saved_book_repository.dart';
+import 'features/library/library_model.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,8 +22,13 @@ void main() {
   }
 
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => CatalogueModel(repository),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => CatalogueModel(repository)),
+        ChangeNotifierProvider(
+          create: (_) => LibraryModel(FakeSavedBookRepository())..load(),
+        ),
+      ],
       child: const BookHeavenApp(),
     ),
   );

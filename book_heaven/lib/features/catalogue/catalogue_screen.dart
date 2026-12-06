@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../library/library_screen.dart';
 import 'book.dart';
 import 'book_details_screen.dart';
 import 'catalogue_category.dart';
@@ -75,7 +76,23 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     final model = context.watch<CatalogueModel>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('BookHeaven')),
+      appBar: AppBar(
+        title: const Text('BookHeaven'),
+        actions: [
+          IconButton(
+            tooltip: 'My Library',
+            icon: const Icon(Icons.bookmarks_outlined),
+            onPressed: () => unawaited(
+              Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  settings: const RouteSettings(name: LibraryScreen.routeName),
+                  builder: (_) => const LibraryScreen(),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
