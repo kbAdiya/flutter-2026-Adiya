@@ -148,6 +148,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
             ClientApiException(:final message) => message,
             UnauthorizedException() => 'Please sign in again.',
             BadResponseException() => 'Could not load the book description.',
+            ConfigurationException(:final message) => message,
           }
         : 'Could not load the book description.';
     return Column(

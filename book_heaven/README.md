@@ -5,12 +5,16 @@ Flutter reading library: discover books with Open Library and manage saved books
 ## Start
 1. Open the `book_heaven/` directory and run `flutter pub get`.
 2. Run with local sample books using `flutter run --dart-define=USE_FAKES=true`.
-3. Run with Open Library using `flutter run --dart-define=USE_FAKES=false`.
+3. For Open Library and MockAPI, put your MockAPI base URL in a local `env/dev.local.json` file:
 
-The savedBooks REST endpoint will be connected in the next implementation phase; use `--dart-define=MOCK_API_BASE_URL=https://YOUR-ID.mockapi.io/api/v1` when it is added.
+   ```json
+   {"USE_FAKES": "false", "MOCK_API_BASE_URL": "https://YOUR-ID.mockapi.io/api/v1"}
+   ```
+
+   Run `flutter run --dart-define-from-file=env/dev.local.json`. The URL is the base path, without `/savedBooks`.
 
 ## Status
-The starter includes catalogue search, book details from search results, a deterministic fake repository, typed errors and initial tests. The shared API client, auth gate, collection CRUD, persistent cache, device feature and release work remain open.
+BookHeaven has a searchable Open Library catalogue, book details, and saved-book CRUD through MockAPI. Local fake repositories let you try both features offline.
 
 ## Architecture
 - `main.dart` chooses the HTTP or fake repository and provides `CatalogueModel` with Provider.

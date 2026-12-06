@@ -192,6 +192,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       ClientApiException() => error.message,
       ServerApiException() => error.message,
       BadResponseException() => 'Invalid server response.',
+      ConfigurationException() => error.message,
     };
 
     return Center(

@@ -35,3 +35,7 @@ final class BadResponseException extends ApiException {
     : super('Invalid server response: $field');
   final String field;
 }
+
+final class ConfigurationException extends ApiException {
+  const ConfigurationException(super.message);
+}

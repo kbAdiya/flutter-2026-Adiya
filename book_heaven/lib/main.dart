@@ -9,25 +9,32 @@ import 'features/catalogue/catalogue_screen.dart';
 import 'features/catalogue/fake_book_repository.dart';
 import 'features/catalogue/http_book_repository.dart';
 import 'features/library/fake_saved_book_repository.dart';
+import 'features/library/http_saved_book_repository.dart';
 import 'features/library/library_model.dart';
+import 'features/library/saved_book_repository.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final BookRepository repository;
+  final SavedBookRepository savedBooks;
   if (Env.useFakes) {
     repository = FakeBookRepository();
+    savedBooks = FakeSavedBookRepository();
   } else {
     final api = ApiClient.standard(host: Env.catalogueHost);
     repository = HttpBookRepository(api);
+    final mockApi = Env.mockApiUri;
+    savedBooks = HttpSavedBookRepository(
+      mockApi == null ? null : ApiClient.standard(host: mockApi.authority),
+      basePath: mockApi?.path.replaceFirst(RegExp(r'/+$'), '') ?? '',
+    );
   }
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => CatalogueModel(repository)),
-        ChangeNotifierProvider(
-          create: (_) => LibraryModel(FakeSavedBookRepository())..load(),
-        ),
+        ChangeNotifierProvider(create: (_) => LibraryModel(savedBooks)..load()),
       ],
       child: const BookHeavenApp(),
     ),

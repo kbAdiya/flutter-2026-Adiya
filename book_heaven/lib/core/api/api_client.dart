@@ -23,9 +23,47 @@ class ApiClient {
     String path, {
     Map<String, String>? queryParameters,
   }) async {
+    final response = await _request(
+      'GET',
+      path,
+      queryParameters: queryParameters,
+    );
+    return _decode(response, path);
+  }
+
+  Future<Object?> post(String path, Map<String, dynamic> body) async {
+    final response = await _request('POST', path, body: body);
+    if (response.statusCode != 201) {
+      throw ClientApiException(response.statusCode);
+    }
+    return _decode(response, path);
+  }
+
+  Future<Object?> put(String path, Map<String, dynamic> body) async {
+    final response = await _request('PUT', path, body: body);
+    return _decode(response, path);
+  }
+
+  Future<void> delete(String path) async {
+    final response = await _request('DELETE', path);
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw ClientApiException(response.statusCode);
+    }
+  }
+
+  Future<http.Response> _request(
+    String method,
+    String path, {
+    Map<String, String>? queryParameters,
+    Map<String, dynamic>? body,
+  }) async {
     final uri = Uri.https(host, path, queryParameters);
-    final request = http.Request('GET', uri);
+    final request = http.Request(method, uri);
     request.headers['Accept'] = 'application/json';
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
 
     final token = await _secureStore?.readToken();
     if (token != null && token.isNotEmpty) {
@@ -35,7 +73,7 @@ class ApiClient {
 
     final response = await _send(request);
     _check(response.statusCode);
-    return _decode(response, path);
+    return response;
   }
 
   Future<http.Response> _send(http.Request request) async {
