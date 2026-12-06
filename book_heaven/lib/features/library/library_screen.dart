@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'library_model.dart';
-import 'saved_book_form_screen.dart';
+import 'saved_book_details_screen.dart';
 
 class LibraryScreen extends StatelessWidget {
   const LibraryScreen({super.key});
@@ -61,7 +61,14 @@ class LibraryScreen extends StatelessWidget {
             subtitle: Text(book.status.label),
             trailing: book.rating == null ? null : Text('${book.rating}/5'),
             onTap: () async {
-              await SavedBookFormScreen.open(context, book);
+              await Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  settings: const RouteSettings(
+                    name: SavedBookDetailsScreen.routeName,
+                  ),
+                  builder: (_) => SavedBookDetailsScreen(bookId: book.id),
+                ),
+              );
             },
           );
         },

@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/api/api_exception.dart';
+import '../catalogue/book.dart';
+import '../catalogue/book_details.dart';
+import 'library_book.dart';
 import 'saved_book.dart';
 import 'saved_book_repository.dart';
 
@@ -38,6 +41,33 @@ class LibraryModel extends ChangeNotifier {
       notifyListeners();
     }
     return saved;
+  }
+
+  Future<LibraryBook> loadDetails(
+    String id,
+    Future<BookDetails> Function(Book) loadCatalogueDetails,
+  ) async {
+    final saved = await _repository.getById(id);
+    try {
+      final details = await loadCatalogueDetails(
+        Book(key: saved.bookId, title: saved.title),
+      );
+      return LibraryBook(saved: saved, catalogueDetails: details);
+    } on ApiException {
+      return LibraryBook(saved: saved);
+    }
+  }
+
+  Future<void> delete(String id) async {
+    await _loadRequest;
+    await _repository.delete(id);
+    books = [
+      for (final book in books)
+        if (book.id != id) book,
+    ];
+    if (!_disposed) {
+      notifyListeners();
+    }
   }
 
   Future<void> _load() async {
