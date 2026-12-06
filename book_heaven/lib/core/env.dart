@@ -3,7 +3,7 @@ class Env {
 
   static const bool useFakes = bool.fromEnvironment(
     'USE_FAKES',
-    defaultValue: true,
+    defaultValue: false,
   );
 
   static const String name = String.fromEnvironment('ENV', defaultValue: 'dev');

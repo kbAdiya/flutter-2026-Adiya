@@ -3,40 +3,77 @@ import 'package:flutter/foundation.dart';
 import '../../core/api/api_exception.dart';
 import 'book.dart';
 import 'book_repository.dart';
+import 'catalogue_category.dart';
 
 enum CatalogueStatus { loading, data, empty, error }
 
 class CatalogueModel extends ChangeNotifier {
   CatalogueModel(this._repository);
 
-  static const String initialQuery = 'harry';
-
   final BookRepository _repository;
 
   CatalogueStatus status = CatalogueStatus.loading;
   List<Book> books = const [];
   ApiException? error;
-  String query = initialQuery;
+  String _query = '';
+  CatalogueCategory _category = CatalogueCategory.all;
+  int _page = 1;
+  bool _hasNextPage = false;
   int _requestNumber = 0;
 
-  Future<void> load({String? searchQuery}) async {
-    if (searchQuery != null) {
-      query = searchQuery;
-    }
+  CatalogueCategory get category => _category;
+  int get page => _page;
+  bool get canGoBack => status != CatalogueStatus.loading && _page > 1;
+  bool get canGoNext => status == CatalogueStatus.data && _hasNextPage;
 
+  Future<void> load({String? searchQuery, CatalogueCategory? category}) {
+    final String nextQuery = searchQuery?.trim() ?? _query;
+    final CatalogueCategory nextCategory = category ?? _category;
+    if (nextQuery != _query || nextCategory != _category) {
+      _page = 1;
+    }
+    _query = nextQuery;
+    _category = nextCategory;
+    return _loadPage();
+  }
+
+  Future<void> previousPage() async {
+    if (!canGoBack) {
+      return;
+    }
+    _page--;
+    await _loadPage();
+  }
+
+  Future<void> nextPage() async {
+    if (!canGoNext) {
+      return;
+    }
+    _page++;
+    await _loadPage();
+  }
+
+  Future<void> _loadPage() async {
     final int currentRequest = ++_requestNumber;
-    final String requestedQuery = query;
+    final String requestedQuery = _query;
+    final CatalogueCategory requestedCategory = _category;
+    final int requestedPage = _page;
     status = CatalogueStatus.loading;
     error = null;
     notifyListeners();
 
     try {
-      final List<Book> result = await _repository.search(requestedQuery);
+      final BookPage result = await _repository.search(
+        requestedQuery,
+        category: requestedCategory,
+        page: requestedPage,
+      );
       if (currentRequest != _requestNumber) {
         return;
       }
-      books = result;
-      status = result.isEmpty ? CatalogueStatus.empty : CatalogueStatus.data;
+      books = result.books;
+      _hasNextPage = result.hasNextPage;
+      status = books.isEmpty ? CatalogueStatus.empty : CatalogueStatus.data;
     } on ApiException catch (exception) {
       if (currentRequest != _requestNumber) {
         return;

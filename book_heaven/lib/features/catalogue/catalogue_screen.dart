@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
 import 'book.dart';
+import 'catalogue_category.dart';
 import 'catalogue_model.dart';
 
 class CatalogueScreen extends StatefulWidget {
@@ -17,9 +18,7 @@ class CatalogueScreen extends StatefulWidget {
 class _CatalogueScreenState extends State<CatalogueScreen> {
   static const String _detailsRoute = '/catalogue/details';
 
-  final _searchController = TextEditingController(
-    text: CatalogueModel.initialQuery,
-  );
+  final _searchController = TextEditingController();
   Timer? _debounce;
 
   @override
@@ -41,19 +40,32 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
 
   void _onSearchChanged(String query) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 450), () {
-      if (mounted) {
-        unawaited(context.read<CatalogueModel>().load(searchQuery: query));
-      }
+    setState(() {
+      _debounce = Timer(const Duration(milliseconds: 500), () {
+        if (mounted) {
+          unawaited(context.read<CatalogueModel>().load(searchQuery: query));
+        }
+      });
     });
   }
 
   void _resetSearch() {
     _debounce?.cancel();
-    _searchController.text = CatalogueModel.initialQuery;
+    _searchController.clear();
     unawaited(
       context.read<CatalogueModel>().load(
-        searchQuery: CatalogueModel.initialQuery,
+        searchQuery: '',
+        category: CatalogueCategory.all,
+      ),
+    );
+  }
+
+  void _selectCategory(CatalogueCategory category) {
+    _debounce?.cancel();
+    unawaited(
+      context.read<CatalogueModel>().load(
+        searchQuery: _searchController.text,
+        category: category,
       ),
     );
   }
@@ -78,7 +90,59 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
               ),
             ),
           ),
+          _buildCategories(model.category),
           Expanded(child: _buildContent(model)),
+          _buildPagination(model),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCategories(CatalogueCategory selectedCategory) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        spacing: 8,
+        children: [
+          for (final category in CatalogueCategory.values)
+            ChoiceChip(
+              label: Text(category.label),
+              selected: category == selectedCategory,
+              onSelected: (selected) {
+                if (selected) {
+                  _selectCategory(category);
+                }
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPagination(CatalogueModel model) {
+    final bool searchPending = _debounce?.isActive ?? false;
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        children: [
+          OutlinedButton(
+            onPressed: !searchPending && model.canGoBack
+                ? model.previousPage
+                : null,
+            child: const Text('Previous'),
+          ),
+          Text('Page ${model.page}'),
+          OutlinedButton(
+            onPressed: !searchPending && model.canGoNext
+                ? model.nextPage
+                : null,
+            child: const Text('Next'),
+          ),
         ],
       ),
     );
@@ -92,7 +156,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
         return Center(
           child: TextButton(
             onPressed: _resetSearch,
-            child: const Text('No books found. Show Harry Potter books'),
+            child: const Text('No books found. Browse all fiction'),
           ),
         );
       case CatalogueStatus.error:

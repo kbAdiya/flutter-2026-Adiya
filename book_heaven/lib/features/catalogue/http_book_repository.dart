@@ -2,6 +2,7 @@ import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import 'book.dart';
 import 'book_repository.dart';
+import 'catalogue_category.dart';
 
 class HttpBookRepository implements BookRepository {
   HttpBookRepository(this._api);
@@ -9,16 +10,20 @@ class HttpBookRepository implements BookRepository {
   final ApiClient _api;
 
   @override
-  Future<List<Book>> search(
+  Future<BookPage> search(
     String query, {
+    CatalogueCategory category = CatalogueCategory.all,
     int page = 1,
-    int limit = 10,
   }) async {
     final String trimmedQuery = query.trim();
+    final bool filterBySubject =
+        trimmedQuery.isEmpty || category != CatalogueCategory.all;
+    const int limit = BookRepository.pageSize;
     final data = await _api.get(
       '/search.json',
       queryParameters: {
-        'q': trimmedQuery.isEmpty ? 'books' : trimmedQuery,
+        if (trimmedQuery.isNotEmpty) 'q': trimmedQuery,
+        if (filterBySubject) 'subject': category.subject,
         'page': '$page',
         'limit': '$limit',
         'fields':
@@ -33,7 +38,14 @@ class HttpBookRepository implements BookRepository {
       for (final rawBook in rawBooks) {
         books.add(Book.fromJson(rawBook as Map<String, dynamic>));
       }
-      return books;
+      final total = (payload['numFound'] ?? payload['num_found']) as num?;
+      if (total == null) {
+        throw const BadResponseException('numFound');
+      }
+      final bool hasNextPage =
+          books.length == limit &&
+          (page * limit < total || payload['numFoundExact'] == false);
+      return (books: books, hasNextPage: hasNextPage);
     } on TypeError {
       throw const BadResponseException('docs/book fields');
     }
