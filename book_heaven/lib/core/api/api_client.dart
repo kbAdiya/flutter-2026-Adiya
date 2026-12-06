@@ -10,14 +10,28 @@ import '../storage/secure_store.dart';
 import 'api_exception.dart';
 
 class ApiClient {
-  ApiClient(this._client, {required this.host, this._secureStore});
+  ApiClient(
+    this._client, {
+    required this.host,
+    this._secureStore,
+    this._onUnauthorized,
+  });
 
-  ApiClient.standard({required String host, SecureStore? secureStore})
-    : this(http.Client(), host: host, secureStore: secureStore);
+  ApiClient.standard({
+    required String host,
+    SecureStore? secureStore,
+    Future<void> Function()? onUnauthorized,
+  }) : this(
+         http.Client(),
+         host: host,
+         secureStore: secureStore,
+         onUnauthorized: onUnauthorized,
+       );
 
   final http.Client _client;
   final String host;
   final SecureStore? _secureStore;
+  final Future<void> Function()? _onUnauthorized;
 
   Future<Object?> get(
     String path, {
@@ -72,6 +86,9 @@ class ApiClient {
     }
 
     final response = await _send(request);
+    if (response.statusCode == 401) {
+      await _onUnauthorized?.call();
+    }
     _check(response.statusCode);
     return response;
   }

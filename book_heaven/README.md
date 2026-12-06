@@ -13,6 +13,8 @@ Flutter reading library: discover books with Open Library and manage saved books
 
    Run `flutter run --dart-define-from-file=env/dev.local.json`. The URL is the base path, without `/savedBooks`.
 
+Sign in with a demo email such as `demo@example.com` and a sample password of at least six characters, such as `demo123`. BookHeaven saves a local demo session in secure storage. MockAPI stores a shared project collection, so use sample notes and ratings.
+
 ## Status
 BookHeaven has a searchable Open Library catalogue, book details, and saved-book CRUD through MockAPI. Local fake repositories let you try both features offline.
 

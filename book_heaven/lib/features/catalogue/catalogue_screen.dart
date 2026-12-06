@@ -12,7 +12,9 @@ import 'catalogue_model.dart';
 import 'widgets/book_cover.dart';
 
 class CatalogueScreen extends StatefulWidget {
-  const CatalogueScreen({super.key});
+  const CatalogueScreen({super.key, this.onSignOut});
+
+  final Future<void> Function()? onSignOut;
 
   @override
   State<CatalogueScreen> createState() => _CatalogueScreenState();
@@ -79,6 +81,12 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       appBar: AppBar(
         title: const Text('BookHeaven'),
         actions: [
+          if (widget.onSignOut != null)
+            IconButton(
+              tooltip: 'Sign out',
+              onPressed: widget.onSignOut,
+              icon: const Icon(Icons.logout),
+            ),
           IconButton(
             tooltip: 'My Library',
             icon: const Icon(Icons.bookmarks_outlined),

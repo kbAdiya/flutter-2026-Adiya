@@ -16,10 +16,16 @@ void main() {
   ApiClient createClient(
     Future<http.Response> Function(http.Request) handler, {
     SecureStore? secureStore,
+    Future<void> Function()? onUnauthorized,
   }) {
     final client = MockClient(handler);
     addTearDown(client.close);
-    return ApiClient(client, host: 'example.com', secureStore: secureStore);
+    return ApiClient(
+      client,
+      host: 'example.com',
+      secureStore: secureStore,
+      onUnauthorized: onUnauthorized,
+    );
   }
 
   test('maps 404 to NotFoundException', () async {
@@ -47,16 +53,24 @@ void main() {
   test(
     'sends a stored Bearer token and maps 401 to UnauthorizedException',
     () async {
-      final api = createClient((request) async {
-        expect(request.headers['authorization'], 'Bearer test-token');
-        expect(request.followRedirects, isFalse);
-        return http.Response('', 401);
-      }, secureStore: FakeSecureStore());
+      var sessionExpired = false;
+      final api = createClient(
+        (request) async {
+          expect(request.headers['authorization'], 'Bearer test-token');
+          expect(request.followRedirects, isFalse);
+          return http.Response('', 401);
+        },
+        secureStore: FakeSecureStore(),
+        onUnauthorized: () async {
+          sessionExpired = true;
+        },
+      );
 
       await expectLater(
         api.get('/books'),
         throwsA(isA<UnauthorizedException>()),
       );
+      expect(sessionExpired, isTrue);
     },
   );
 }
