@@ -52,15 +52,10 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     });
   }
 
-  void _resetSearch() {
+  void _clearSearch({CatalogueCategory? category}) {
     _debounce?.cancel();
     _searchController.clear();
-    unawaited(
-      context.read<CatalogueModel>().load(
-        searchQuery: '',
-        category: CatalogueCategory.all,
-      ),
-    );
+    unawaited(context.read<CatalogueModel>().clearSearch(category: category));
   }
 
   void _selectCategory(CatalogueCategory category) {
@@ -121,10 +116,17 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
             child: TextField(
               controller: _searchController,
               onChanged: _onSearchChanged,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Search books',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.search),
+                border: const OutlineInputBorder(),
+                suffixIcon: _searchController.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.clear),
+                        onPressed: _clearSearch,
+                      ),
               ),
             ),
           ),
@@ -200,7 +202,7 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       case CatalogueStatus.empty:
         return Center(
           child: TextButton(
-            onPressed: _resetSearch,
+            onPressed: () => _clearSearch(category: CatalogueCategory.all),
             child: const Text('No books found. Browse all fiction'),
           ),
         );

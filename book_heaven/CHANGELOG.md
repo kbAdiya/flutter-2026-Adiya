@@ -3,7 +3,8 @@
 ## Unreleased
 
 - Show the last saved catalogue results when Open Library is unreachable.
-- Add Profile & Settings with a saved theme, default My Library filter, and profile photo.
+- Add Profile & Settings with a saved theme and profile photo.
+- Remember the reading-status filter selected in My Library.
 
 ## 1.0.0 — 2026-12-06
 

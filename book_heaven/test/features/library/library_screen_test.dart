@@ -50,6 +50,8 @@ void main() {
       await tester.tap(find.text('Show all books'));
       await tester.pumpAndSettle();
       expect(find.text('Dune'), findsOneWidget);
+      await preferences.reload();
+      expect(ProfileRepository(preferences).defaultFilter, isNull);
 
       await expectLater(
         library.save(const SavedBook(bookId: '/works/OL1W', title: 'Dune')),

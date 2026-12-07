@@ -55,6 +55,7 @@ void main() {
     await tester.tap(find.byTooltip('Profile & Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Dark mode'), findsOneWidget);
+    expect(find.text('Default My Library filter'), findsNothing);
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
     expect(find.byType(TextFormField), findsNWidgets(2));

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../library/reading_status.dart';
 import 'auth_model.dart';
 import 'settings_model.dart';
 import 'widgets/profile_photo.dart';
@@ -19,13 +18,14 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _saving = false;
 
-  Future<void> _saveSetting(Future<void> Function() save) async {
+  Future<void> _setDarkMode(bool enabled) async {
     if (_saving) {
       return;
     }
+    final settings = context.read<SettingsModel>();
     setState(() => _saving = true);
     try {
-      await save();
+      await settings.setDarkMode(enabled);
     } on PlatformException {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -49,24 +49,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           contentPadding: EdgeInsets.zero,
           title: const Text('Dark mode'),
           value: settings.darkMode,
-          onChanged: _saving
-              ? null
-              : (value) => _saveSetting(() => settings.setDarkMode(value)),
-        ),
-        const SizedBox(height: 12),
-        const Text('Default My Library filter'),
-        DropdownButton<ReadingStatus>(
-          isExpanded: true,
-          value: settings.defaultFilter,
-          hint: const Text('All books'),
-          items: [
-            const DropdownMenuItem(child: Text('All books')),
-            for (final status in ReadingStatus.values)
-              DropdownMenuItem(value: status, child: Text(status.label)),
-          ],
-          onChanged: _saving
-              ? null
-              : (value) => _saveSetting(() => settings.setDefaultFilter(value)),
+          onChanged: _saving ? null : _setDarkMode,
         ),
         const SizedBox(height: 24),
         OutlinedButton.icon(

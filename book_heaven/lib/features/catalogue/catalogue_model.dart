@@ -33,6 +33,11 @@ class CatalogueModel extends ChangeNotifier {
 
   Future<void> loadInitial() => _loadPage(retryConnection: true);
 
+  Future<void> clearSearch({CatalogueCategory? category}) {
+    _page = 1;
+    return load(searchQuery: '', category: category);
+  }
+
   Future<void> load({String? searchQuery, CatalogueCategory? category}) {
     final String nextQuery = searchQuery?.trim() ?? _query;
     final CatalogueCategory nextCategory = category ?? _category;

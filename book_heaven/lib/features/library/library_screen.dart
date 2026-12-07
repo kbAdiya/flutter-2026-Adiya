@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../profile/settings_model.dart';
@@ -16,21 +17,33 @@ class LibraryScreen extends StatefulWidget {
 }
 
 class _LibraryScreenState extends State<LibraryScreen> {
-  ReadingStatus? _filter;
-  bool _changedFilter = false;
+  bool _savingFilter = false;
 
-  void _selectFilter(ReadingStatus? filter) {
-    setState(() {
-      _filter = filter;
-      _changedFilter = true;
-    });
+  Future<void> _selectFilter(ReadingStatus? filter) async {
+    if (_savingFilter) {
+      return;
+    }
+    final settings = context.read<SettingsModel>();
+    setState(() => _savingFilter = true);
+    try {
+      await settings.setDefaultFilter(filter);
+    } on PlatformException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save the filter.')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _savingFilter = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final model = context.watch<LibraryModel>();
-    final defaultFilter = context.watch<SettingsModel>().defaultFilter;
-    final activeFilter = _changedFilter ? _filter : defaultFilter;
+    final activeFilter = context.watch<SettingsModel>().defaultFilter;
     return Scaffold(
       appBar: AppBar(title: const Text('My Library')),
       body: SafeArea(
@@ -57,7 +70,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           for (final status in ReadingStatus.values)
             DropdownMenuItem(value: status, child: Text(status.label)),
         ],
-        onChanged: _selectFilter,
+        onChanged: _savingFilter ? null : _selectFilter,
       ),
     );
   }
@@ -108,7 +121,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           children: [
             const Text('No books match this status.'),
             TextButton(
-              onPressed: () => _selectFilter(null),
+              onPressed: _savingFilter ? null : () => _selectFilter(null),
               child: const Text('Show all books'),
             ),
           ],
