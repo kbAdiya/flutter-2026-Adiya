@@ -10,16 +10,18 @@ void main() {
       'title': 'Dune',
       'status': 'Reading',
       'rating': 4,
+      'startedAt': '2026-12-01T00:00:00.000Z',
     };
 
     final book = SavedBook.fromJson(json);
     expect(book.status, ReadingStatus.reading);
     expect(book.toJson()['rating'], 4);
+    expect(book.startedAt, DateTime.utc(2026, 12, 1));
     expect(book.finishedAt, isNull);
 
     expect(
-      () => SavedBook.fromJson({...json, 'status': 'Unknown'}),
-      throwsFormatException,
+      () => SavedBook.fromJson({...json, 'status': 123}),
+      throwsA(isA<TypeError>()),
     );
   });
 }

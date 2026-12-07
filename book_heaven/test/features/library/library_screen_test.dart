@@ -23,7 +23,9 @@ void main() {
       });
       final preferences = await SharedPreferences.getInstance();
       final repository = FakeSavedBookRepository();
-      await repository.create(const SavedBook(bookId: 'OL1W', title: 'Dune'));
+      final saved = await repository.create(
+        const SavedBook(bookId: 'OL1W', title: 'Dune'),
+      );
       repository.shouldFail = true;
       final library = LibraryModel(repository);
       addTearDown(library.dispose);
@@ -75,6 +77,11 @@ void main() {
       Navigator.of(context).pop();
       await tester.pumpAndSettle();
       await pageClosed;
+
+      await library.delete(saved.id);
+      await tester.pumpAndSettle();
+      expect(find.text('Your library is empty.'), findsOneWidget);
+      expect(find.text('Browse catalogue'), findsOneWidget);
     },
   );
 }

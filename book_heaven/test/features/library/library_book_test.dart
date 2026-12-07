@@ -16,7 +16,9 @@ void main() {
 
     final book = await model.loadDetails(saved.id, (catalogueBook) async {
       expect(catalogueBook.key, saved.bookId);
-      return const BookDetails(description: 'A story set on Arrakis.');
+      return BookDetails.fromJson({
+        'description': {'value': 'A story set on Arrakis.'},
+      });
     });
     expect(book.saved.notes, 'Read again');
     expect(book.description, 'A story set on Arrakis.');

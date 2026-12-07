@@ -49,7 +49,7 @@ On an Android phone, check that About shows `1.0.0`, `release`, `prod` and `Real
 
 ## Verification
 
-Run `flutter analyze`, `flutter test` and `bash tool/check_layers.sh` from `book_heaven/`. The first milestone includes 10 automated tests covering API errors, book models, list retries, MockAPI CRUD, joined catalogue details, and session restoration.
+Run `flutter analyze`, `flutter test` and `bash tool/check_layers.sh` from `book_heaven/`. The current test suite has 16 tests covering API errors, both list screens, cached results, saved-book CRUD, session restoration, profile preferences, and layouts at 600 px.
 
 ## Status
 BookHeaven has a searchable Open Library catalogue, book details, and saved-book CRUD through MockAPI. Local fake repositories let you try both features offline.

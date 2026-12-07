@@ -12,9 +12,13 @@ import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
 void main() {
-  testWidgets('clearing search shows books in the selected category', (
+  testWidgets('catalogue adapts and clearing an empty search restores books', (
     tester,
   ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(599, 800);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
       ChangeNotifierProvider(
         create: (_) => CatalogueModel(FakeBookRepository()),
@@ -22,15 +26,22 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.byType(ListView), findsOneWidget);
+
+    tester.view.physicalSize = const Size(600, 800);
+    await tester.pumpAndSettle();
+    expect(find.byType(GridView), findsOneWidget);
+
     final sciFi = find.widgetWithText(ChoiceChip, 'Sci-Fi');
+    await tester.ensureVisible(sciFi);
     await tester.tap(sciFi);
     await tester.pumpAndSettle();
 
     final field = find.byType(TextField);
-    await tester.enterText(field, 'Dune');
+    await tester.enterText(field, 'No matching book');
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
-    expect(find.text('Foundation'), findsNothing);
+    expect(find.text('No books found. Browse all fiction'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Clear search'));
     await tester.pumpAndSettle();
@@ -64,6 +75,7 @@ void main() {
         child: const MaterialApp(home: CatalogueScreen()),
       ),
     );
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await tester.pumpAndSettle();
     expect(requests, 2);
     expect(find.text('Offline. Check your connection.'), findsOneWidget);
