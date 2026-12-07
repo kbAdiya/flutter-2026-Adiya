@@ -54,10 +54,11 @@ Run `flutter analyze`, `flutter test` and `bash tool/check_layers.sh` from `book
 ## Status
 BookHeaven has a searchable Open Library catalogue, book details, and saved-book CRUD through MockAPI. Local fake repositories let you try both features offline.
 
+The catalogue keeps its last successful page in a local file. When Open Library is unreachable, the catalogue shows the saved results with an offline banner and a Retry button. My Library shows a connection error when MockAPI is unavailable.
+
 ## Architecture
 - `main.dart` chooses the HTTP or fake repository and provides `CatalogueModel` with Provider.
 - `lib/core/` contains shared types such as API exceptions and environment configuration.
 - `lib/features/catalogue/` keeps `book.dart`, the repositories, `catalogue_model.dart` and `catalogue_screen.dart` together, following the `users` feature in practice14.
 - The screen reads `CatalogueModel`, and the model loads data through the `BookRepository` interface.
 - Follow the same layout for future features under `lib/features/` and mirror each feature in `test/features/`. Keep reusable feature widgets under that feature's `widgets/` folder as they grow.
-

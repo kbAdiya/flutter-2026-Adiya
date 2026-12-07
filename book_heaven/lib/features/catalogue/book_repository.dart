@@ -2,7 +2,7 @@ import 'book.dart';
 import 'book_details.dart';
 import 'catalogue_category.dart';
 
-typedef BookPage = ({List<Book> books, bool hasNextPage});
+typedef BookPage = ({List<Book> books, bool hasNextPage, bool fromCache});
 
 abstract interface class BookRepository {
   static const int pageSize = 20;

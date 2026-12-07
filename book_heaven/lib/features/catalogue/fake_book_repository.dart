@@ -125,6 +125,7 @@ class FakeBookRepository implements BookRepository {
     return (
       books: matches.skip(start).take(limit).toList(),
       hasNextPage: start + limit < matches.length,
+      fromCache: false,
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -5,6 +6,7 @@ import 'core/api/api_client.dart';
 import 'core/env.dart';
 import 'core/storage/secure_store.dart';
 import 'features/catalogue/book_repository.dart';
+import 'features/catalogue/catalogue_cache.dart';
 import 'features/catalogue/catalogue_model.dart';
 import 'features/catalogue/catalogue_screen.dart';
 import 'features/catalogue/fake_book_repository.dart';
@@ -30,7 +32,7 @@ Future<void> main() async {
       host: Env.catalogueHost,
       onUnauthorized: auth.signOut,
     );
-    repository = HttpBookRepository(api);
+    repository = HttpBookRepository(api, kIsWeb ? null : CatalogueCache());
     final mockApi = Env.mockApiUri;
     savedBooks = HttpSavedBookRepository(
       mockApi == null

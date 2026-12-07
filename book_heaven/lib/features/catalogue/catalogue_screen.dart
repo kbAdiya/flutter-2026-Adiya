@@ -129,8 +129,15 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
             ),
           ),
           _buildCategories(model.category),
+          if (model.fromCache)
+            MaterialBanner(
+              content: const Text('Offline. Showing the last saved results.'),
+              actions: [
+                TextButton(onPressed: model.load, child: const Text('Retry')),
+              ],
+            ),
           Expanded(child: _buildContent(model)),
-          _buildPagination(model),
+          if (!model.fromCache) _buildPagination(model),
         ],
       ),
     );
@@ -200,7 +207,11 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
       case CatalogueStatus.error:
         return _buildError(model.error, model.load);
       case CatalogueStatus.data:
-        return _buildBookList(model.books, model.load);
+        return _buildBookList(
+          model.books,
+          model.load,
+          showCovers: !model.fromCache,
+        );
     }
   }
 
@@ -228,7 +239,11 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     );
   }
 
-  Widget _buildBookList(List<Book> books, Future<void> Function() onRefresh) {
+  Widget _buildBookList(
+    List<Book> books,
+    Future<void> Function() onRefresh, {
+    required bool showCovers,
+  }) {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: LayoutBuilder(
@@ -241,22 +256,24 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
                 crossAxisCount: 2,
                 childAspectRatio: 3,
               ),
-              itemBuilder: (context, index) => _buildBookTile(books[index]),
+              itemBuilder: (context, index) =>
+                  _buildBookTile(books[index], showCover: showCovers),
             );
           }
           return ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
             itemCount: books.length,
-            itemBuilder: (context, index) => _buildBookTile(books[index]),
+            itemBuilder: (context, index) =>
+                _buildBookTile(books[index], showCover: showCovers),
           );
         },
       ),
     );
   }
 
-  Widget _buildBookTile(Book book) {
+  Widget _buildBookTile(Book book, {required bool showCover}) {
     return ListTile(
-      leading: BookCover(coverId: book.coverId),
+      leading: BookCover(coverId: showCover ? book.coverId : null),
       title: Text(book.title),
       subtitle: Text(book.authorLabel),
       trailing: const Icon(Icons.chevron_right),
