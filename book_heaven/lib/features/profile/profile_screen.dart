@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../library/reading_status.dart';
 import 'auth_model.dart';
 import 'settings_model.dart';
+import 'widgets/profile_photo.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -79,12 +80,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final preferences = _preferences();
     return Scaffold(
       appBar: AppBar(title: const Text('Profile & Settings')),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [_preferences()],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: constraints.maxWidth >= 600
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Expanded(child: ProfilePhoto()),
+                        const SizedBox(width: 24),
+                        Expanded(child: preferences),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const ProfilePhoto(),
+                        const SizedBox(height: 24),
+                        preferences,
+                      ],
+                    ),
+            );
+          },
         ),
       ),
     );

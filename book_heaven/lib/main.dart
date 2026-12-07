@@ -25,8 +25,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final auth = AuthModel(SecureStore());
   final preferences = await SharedPreferences.getInstance();
-  await auth.restore();
-  final settings = SettingsModel(ProfileRepository(preferences));
+  final profile = ProfileRepository(preferences);
+  await Future.wait([auth.restore(), profile.recoverPhoto()]);
+  final settings = SettingsModel(profile);
   final BookRepository repository;
   final SavedBookRepository savedBooks;
   if (Env.useFakes) {
