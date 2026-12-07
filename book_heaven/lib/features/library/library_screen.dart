@@ -1,24 +1,72 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../profile/settings_model.dart';
 import 'library_model.dart';
+import 'reading_status.dart';
 import 'saved_book_details_screen.dart';
 
-class LibraryScreen extends StatelessWidget {
+class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
 
   static const routeName = '/library';
 
   @override
+  State<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends State<LibraryScreen> {
+  ReadingStatus? _filter;
+  bool _changedFilter = false;
+
+  void _selectFilter(ReadingStatus? filter) {
+    setState(() {
+      _filter = filter;
+      _changedFilter = true;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final model = context.watch<LibraryModel>();
+    final defaultFilter = context.watch<SettingsModel>().defaultFilter;
+    final activeFilter = _changedFilter ? _filter : defaultFilter;
     return Scaffold(
       appBar: AppBar(title: const Text('My Library')),
-      body: SafeArea(child: _buildContent(context, model)),
+      body: SafeArea(
+        child: Column(
+          children: [
+            if (!model.loading && model.error == null && model.books.isNotEmpty)
+              _buildFilter(activeFilter),
+            Expanded(child: _buildContent(context, model, activeFilter)),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _buildContent(BuildContext context, LibraryModel model) {
+  Widget _buildFilter(ReadingStatus? activeFilter) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: DropdownButton<ReadingStatus>(
+        isExpanded: true,
+        value: activeFilter,
+        hint: const Text('All books'),
+        items: [
+          const DropdownMenuItem(child: Text('All books')),
+          for (final status in ReadingStatus.values)
+            DropdownMenuItem(value: status, child: Text(status.label)),
+        ],
+        onChanged: _selectFilter,
+      ),
+    );
+  }
+
+  Widget _buildContent(
+    BuildContext context,
+    LibraryModel model,
+    ReadingStatus? activeFilter,
+  ) {
     if (model.loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -49,13 +97,32 @@ class LibraryScreen extends StatelessWidget {
       );
     }
 
+    final visibleBooks = [
+      for (final book in model.books)
+        if (activeFilter == null || activeFilter == book.status) book,
+    ];
+    if (visibleBooks.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('No books match this status.'),
+            TextButton(
+              onPressed: () => _selectFilter(null),
+              child: const Text('Show all books'),
+            ),
+          ],
+        ),
+      );
+    }
+
     return RefreshIndicator(
       onRefresh: model.load,
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: model.books.length,
+        itemCount: visibleBooks.length,
         itemBuilder: (context, index) {
-          final book = model.books[index];
+          final book = visibleBooks[index];
           return ListTile(
             title: Text(book.title),
             subtitle: Text(book.status.label),

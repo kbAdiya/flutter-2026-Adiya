@@ -56,6 +56,8 @@ BookHeaven has a searchable Open Library catalogue, book details, and saved-book
 
 The catalogue keeps its last successful page in a local file. When Open Library is unreachable, the catalogue shows the saved results with an offline banner and a Retry button. My Library shows a connection error when MockAPI is unavailable.
 
+Open Profile & Settings from the catalogue toolbar to change the theme or choose a default My Library reading status. These preferences survive restarts.
+
 ## Architecture
 - `main.dart` chooses the HTTP or fake repository and provides `CatalogueModel` with Provider.
 - `lib/core/` contains shared types such as API exceptions and environment configuration.

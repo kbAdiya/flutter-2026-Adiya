@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/api/api_exception.dart';
 import '../library/library_screen.dart';
 import '../profile/about_screen.dart';
+import '../profile/profile_screen.dart';
 import 'book.dart';
 import 'book_details_screen.dart';
 import 'catalogue_category.dart';
@@ -13,9 +14,7 @@ import 'catalogue_model.dart';
 import 'widgets/book_cover.dart';
 
 class CatalogueScreen extends StatefulWidget {
-  const CatalogueScreen({super.key, this.onSignOut});
-
-  final Future<void> Function()? onSignOut;
+  const CatalogueScreen({super.key});
 
   @override
   State<CatalogueScreen> createState() => _CatalogueScreenState();
@@ -74,46 +73,47 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
     );
   }
 
+  Future<void> _openScreen(String routeName, Widget screen) {
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        settings: RouteSettings(name: routeName),
+        builder: (_) => screen,
+      ),
+    );
+  }
+
+  AppBar _buildAppBar() {
+    return AppBar(
+      title: const Text('BookHeaven'),
+      actions: [
+        IconButton(
+          tooltip: 'My Library',
+          icon: const Icon(Icons.bookmarks_outlined),
+          onPressed: () =>
+              _openScreen(LibraryScreen.routeName, const LibraryScreen()),
+        ),
+        IconButton(
+          tooltip: 'Profile & Settings',
+          icon: const Icon(Icons.person_outline),
+          onPressed: () =>
+              _openScreen(ProfileScreen.routeName, const ProfileScreen()),
+        ),
+        IconButton(
+          tooltip: 'About',
+          icon: const Icon(Icons.info_outline),
+          onPressed: () =>
+              _openScreen(AboutScreen.routeName, const AboutScreen()),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final model = context.watch<CatalogueModel>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('BookHeaven'),
-        actions: [
-          IconButton(
-            tooltip: 'About',
-            icon: const Icon(Icons.info_outline),
-            onPressed: () => unawaited(
-              Navigator.of(context).push<void>(
-                MaterialPageRoute<void>(
-                  settings: const RouteSettings(name: AboutScreen.routeName),
-                  builder: (_) => const AboutScreen(),
-                ),
-              ),
-            ),
-          ),
-          if (widget.onSignOut != null)
-            IconButton(
-              tooltip: 'Sign out',
-              onPressed: widget.onSignOut,
-              icon: const Icon(Icons.logout),
-            ),
-          IconButton(
-            tooltip: 'My Library',
-            icon: const Icon(Icons.bookmarks_outlined),
-            onPressed: () => unawaited(
-              Navigator.of(context).push<void>(
-                MaterialPageRoute<void>(
-                  settings: const RouteSettings(name: LibraryScreen.routeName),
-                  builder: (_) => const LibraryScreen(),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+      appBar: _buildAppBar(),
       body: Column(
         children: [
           Padding(

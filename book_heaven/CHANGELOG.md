@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Show the last saved catalogue results when Open Library is unreachable.
+- Add Profile & Settings with a saved theme and default My Library filter.
 
 ## 1.0.0 — 2026-12-06
 

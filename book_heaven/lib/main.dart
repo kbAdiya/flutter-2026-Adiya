@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/api/api_client.dart';
 import 'core/env.dart';
@@ -17,11 +18,15 @@ import 'features/library/library_model.dart';
 import 'features/library/saved_book_repository.dart';
 import 'features/profile/auth_model.dart';
 import 'features/profile/login_screen.dart';
+import 'features/profile/profile_repository.dart';
+import 'features/profile/settings_model.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final auth = AuthModel(SecureStore());
+  final preferences = await SharedPreferences.getInstance();
   await auth.restore();
+  final settings = SettingsModel(ProfileRepository(preferences));
   final BookRepository repository;
   final SavedBookRepository savedBooks;
   if (Env.useFakes) {
@@ -49,6 +54,7 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: auth),
+        ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider(create: (_) => CatalogueModel(repository)),
         ChangeNotifierProvider(create: (_) => LibraryModel(savedBooks)..load()),
       ],
@@ -63,14 +69,19 @@ class BookHeavenApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthModel>();
+    final darkMode = context.watch<SettingsModel>().darkMode;
     return MaterialApp(
       key: ValueKey(auth.signedIn),
       title: 'BookHeaven',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
-      home: auth.signedIn
-          ? CatalogueScreen(onSignOut: auth.busy ? null : auth.signOut)
-          : const LoginScreen(),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.indigo,
+        brightness: Brightness.dark,
+        useMaterial3: true,
+      ),
+      themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
+      home: auth.signedIn ? const CatalogueScreen() : const LoginScreen(),
     );
   }
 }
