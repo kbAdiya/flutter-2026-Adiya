@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Use a purple theme and give saved-book details clearer sections for reading status, dates, rating, and notes.
 - Show the last saved catalogue results when Open Library is unreachable.
 - Add Profile & Settings with a saved theme and profile photo.
 - Remember the reading-status filter selected in My Library.

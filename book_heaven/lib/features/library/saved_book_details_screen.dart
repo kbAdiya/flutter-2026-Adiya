@@ -112,41 +112,160 @@ class _SavedBookDetailsScreenState extends State<SavedBookDetailsScreen> {
     return MaterialLocalizations.of(context).formatCompactDate(date);
   }
 
-  List<Widget> _bookContent(LibraryBook book) {
-    final SavedBook saved = book.saved;
-    final BookDetails? details = book.catalogueDetails;
-    return [
-      Align(
-        alignment: Alignment.centerLeft,
-        child: BookCover(coverId: details?.coverId, large: true),
+  Widget _bookHeader(SavedBook book, BookDetails? details) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        borderRadius: BorderRadius.circular(20),
       ),
-      const SizedBox(height: 12),
-      Text(saved.title, style: Theme.of(context).textTheme.headlineMedium),
-      Text(book.description),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          spacing: 16,
+          children: [
+            BookCover(coverId: details?.coverId, large: true),
+            Expanded(
+              child: Text(
+                book.title,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: colors.onPrimaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _readingRow(IconData icon, String label, String value) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
+        spacing: 12,
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: colors.secondaryContainer,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 20, color: colors.onSecondaryContainer),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                Text(
+                  value,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _readingDetails(SavedBook book) {
+    final colors = Theme.of(context).colorScheme;
+    const line = Divider(height: 1, indent: 14, endIndent: 14);
+    final rating = book.rating;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        border: Border.all(color: colors.outlineVariant),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          _readingRow(Icons.bookmark_outline, 'Status', book.status.label),
+          line,
+          _readingRow(
+            Icons.star_outline,
+            'Rating',
+            rating == null ? 'Not rated' : '$rating / 5',
+          ),
+          line,
+          _readingRow(
+            Icons.calendar_today_outlined,
+            'Started',
+            _dateLabel(book.startedAt),
+          ),
+          line,
+          _readingRow(
+            Icons.event_available_outlined,
+            'Finished',
+            _dateLabel(book.finishedAt),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _textSection(String title, String body) {
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: [
+        Text(title, style: textTheme.titleLarge),
+        Text(body, style: textTheme.bodyLarge),
+      ],
+    );
+  }
+
+  List<Widget> _bookContent(LibraryBook book) {
+    final saved = book.saved;
+    final colors = Theme.of(context).colorScheme;
+    return [
+      _bookHeader(saved, book.catalogueDetails),
+      const SizedBox(height: 20),
+      _readingDetails(saved),
+      const SizedBox(height: 20),
+      _textSection(
+        'Notes',
+        saved.notes.isEmpty ? 'No notes yet.' : saved.notes,
+      ),
+      const Divider(height: 32),
+      _textSection('Description', book.description),
       const SizedBox(height: 16),
-      Text('Status: ${saved.status.label}'),
-      Text('Rating: ${saved.rating ?? "Not rated"}'),
-      Text('Started: ${_dateLabel(saved.startedAt)}'),
-      Text('Finished: ${_dateLabel(saved.finishedAt)}'),
-      const SizedBox(height: 12),
-      Text(saved.notes.isEmpty ? 'No notes yet.' : saved.notes),
-      if (_error != null) Text(_error ?? ''),
-      const SizedBox(height: 12),
+      if (_error != null)
+        Text(_error ?? '', style: TextStyle(color: colors.error)),
       Wrap(
         spacing: 8,
+        runSpacing: 8,
         children: [
-          FilledButton(
+          FilledButton.icon(
             onPressed: _deleting ? null : () => _edit(book),
-            child: const Text('Edit'),
+            icon: const Icon(Icons.edit_outlined),
+            label: const Text('Edit'),
           ),
-          OutlinedButton(
+          OutlinedButton.icon(
             onPressed: _deleting ? null : () => _delete(saved),
-            child: _deleting
+            style: OutlinedButton.styleFrom(foregroundColor: colors.error),
+            icon: _deleting
                 ? const SizedBox.square(
                     dimension: 18,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text('Delete'),
+                : const Icon(Icons.delete_outline),
+            label: const Text('Delete'),
           ),
         ],
       ),
@@ -159,9 +278,14 @@ class _SavedBookDetailsScreenState extends State<SavedBookDetailsScreen> {
     }
     final book = snapshot.data;
     if (book != null) {
-      return ListView(
-        padding: const EdgeInsets.all(20),
-        children: _bookContent(book),
+      return Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: _bookContent(book),
+          ),
+        ),
       );
     }
     final error = snapshot.error;

@@ -67,6 +67,8 @@ Future<void> main() async {
 class BookHeavenApp extends StatelessWidget {
   const BookHeavenApp({super.key});
 
+  static const _seedColor = Colors.deepPurple;
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthModel>();
@@ -75,10 +77,15 @@ class BookHeavenApp extends StatelessWidget {
       key: ValueKey(auth.signedIn),
       title: 'BookHeaven',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: _seedColor),
+        useMaterial3: true,
+      ),
       darkTheme: ThemeData(
-        colorSchemeSeed: Colors.indigo,
-        brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: _seedColor,
+          brightness: Brightness.dark,
+        ),
         useMaterial3: true,
       ),
       themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
