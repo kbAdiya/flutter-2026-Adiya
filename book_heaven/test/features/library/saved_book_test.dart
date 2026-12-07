@@ -1,3 +1,4 @@
+import 'package:book_heaven/core/api/api_exception.dart';
 import 'package:book_heaven/features/library/reading_status.dart';
 import 'package:book_heaven/features/library/saved_book.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +22,13 @@ void main() {
 
     expect(
       () => SavedBook.fromJson({...json, 'status': 123}),
-      throwsA(isA<TypeError>()),
+      throwsA(
+        isA<BadResponseException>().having(
+          (error) => error.field,
+          'field',
+          'status',
+        ),
+      ),
     );
   });
 }

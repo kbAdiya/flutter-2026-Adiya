@@ -18,6 +18,22 @@ void main() {
     await expectLater(api.get('/books'), throwsA(isA<NotFoundException>()));
   });
 
+  test('401 calls the session handler', () async {
+    final client = MockClient((_) async => http.Response('', 401));
+    addTearDown(client.close);
+    var signedOut = false;
+    final api = ApiClient(
+      client,
+      host: 'example.com',
+      onUnauthorized: () async {
+        signedOut = true;
+      },
+    );
+
+    await expectLater(api.get('/books'), throwsA(isA<UnauthorizedException>()));
+    expect(signedOut, isTrue);
+  });
+
   test('500 means the server failed', () async {
     final api = createClient((_) async => http.Response('', 500));
     await expectLater(api.get('/books'), throwsA(isA<ServerApiException>()));

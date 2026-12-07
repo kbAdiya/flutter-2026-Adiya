@@ -35,6 +35,8 @@ class _SavedBookFormScreenState extends State<SavedBookFormScreen> {
   DateTime? _startedAt;
   DateTime? _finishedAt;
   bool _saving = false;
+  bool _confirmingDiscard = false;
+  bool _canRetry = false;
   String? _error;
 
   bool get _dirty {
@@ -65,7 +67,9 @@ class _SavedBookFormScreenState extends State<SavedBookFormScreen> {
   }
 
   Future<void> _save() async {
-    if (_saving || _formKey.currentState?.validate() != true) {
+    if (_saving ||
+        _confirmingDiscard ||
+        _formKey.currentState?.validate() != true) {
       return;
     }
     FocusScope.of(context).unfocus();
@@ -73,6 +77,7 @@ class _SavedBookFormScreenState extends State<SavedBookFormScreen> {
     setState(() {
       _saving = true;
       _error = null;
+      _canRetry = false;
     });
     try {
       final original = widget.book;
@@ -95,45 +100,53 @@ class _SavedBookFormScreenState extends State<SavedBookFormScreen> {
     } on DuplicateSavedBookException {
       _showSaveError(DuplicateSavedBookException.message);
     } on ApiException catch (error) {
-      _showSaveError(error.message);
+      _showSaveError(apiErrorMessage(error), retry: canRetryApiError(error));
     }
   }
 
-  void _showSaveError(String message) {
+  void _showSaveError(String message, {bool retry = false}) {
     if (mounted) {
       setState(() {
         _error = message;
         _saving = false;
+        _canRetry = retry;
       });
     }
   }
 
   Future<void> _discardChanges(bool didPop) async {
-    if (didPop || _saving || !_dirty) {
+    if (didPop || _saving || _confirmingDiscard || !_dirty) {
       return;
     }
-    final discard = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Discard unsaved changes?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Keep editing'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Discard'),
-          ),
-        ],
-      ),
-    );
-    if (discard == true && mounted) {
-      Navigator.of(context).pop();
+    _confirmingDiscard = true;
+    FocusScope.of(context).unfocus();
+    try {
+      final discard = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Discard unsaved changes?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Keep editing'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Discard'),
+            ),
+          ],
+        ),
+      );
+      if (discard == true && mounted) {
+        Navigator.of(context).pop();
+      }
+    } finally {
+      _confirmingDiscard = false;
     }
   }
 
   Future<void> _pickDate({required bool start}) async {
+    FocusScope.of(context).unfocus();
     final current = start ? _startedAt : _finishedAt;
     final today = DateUtils.dateOnly(DateTime.now());
     final firstDate = DateTime(1900);
@@ -238,6 +251,7 @@ class _SavedBookFormScreenState extends State<SavedBookFormScreen> {
         enabled: !_saving,
         keyboardType: TextInputType.number,
         textInputAction: TextInputAction.next,
+        onTapOutside: (_) => FocusScope.of(context).unfocus(),
         validator: _validateRating,
         decoration: const InputDecoration(labelText: 'Rating (1–5)'),
       ),
@@ -245,6 +259,8 @@ class _SavedBookFormScreenState extends State<SavedBookFormScreen> {
         controller: _notes,
         enabled: !_saving,
         maxLines: 3,
+        textInputAction: TextInputAction.done,
+        onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
         onTapOutside: (_) => FocusScope.of(context).unfocus(),
         decoration: const InputDecoration(labelText: 'Notes'),
       ),
@@ -259,7 +275,7 @@ class _SavedBookFormScreenState extends State<SavedBookFormScreen> {
                 dimension: 18,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : const Text('Save'),
+            : Text(_canRetry ? 'Retry' : 'Save'),
       ),
     ];
   }
@@ -282,6 +298,7 @@ class _SavedBookFormScreenState extends State<SavedBookFormScreen> {
             onChanged: () => setState(() {}),
             child: ListView(
               padding: const EdgeInsets.all(20),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               children: _fields(),
             ),
           ),

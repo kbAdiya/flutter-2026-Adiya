@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/widgets/error_view.dart';
+import '../../core/widgets/loading_view.dart';
 import '../catalogue/book_details.dart';
 import '../catalogue/catalogue_model.dart';
 import '../catalogue/widgets/book_cover.dart';
@@ -23,8 +25,11 @@ class SavedBookDetailsScreen extends StatefulWidget {
 
 class _SavedBookDetailsScreenState extends State<SavedBookDetailsScreen> {
   late Future<LibraryBook> _details;
+  bool _confirmingDelete = false;
   bool _deleting = false;
-  String? _error;
+  ApiException? _deleteError;
+
+  bool get _busy => _confirmingDelete || _deleting;
 
   @override
   void initState() {
@@ -53,53 +58,59 @@ class _SavedBookDetailsScreenState extends State<SavedBookDetailsScreen> {
       final updated = LibraryBook(
         saved: saved,
         catalogueDetails: book.catalogueDetails,
+        catalogueError: book.catalogueError,
       );
       setState(() {
-        _error = null;
+        _deleteError = null;
         _details = Future.value(updated);
       });
     }
   }
 
   Future<void> _delete(SavedBook book) async {
-    if (_deleting) {
+    if (_busy) {
       return;
     }
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Remove book?'),
-        content: Text('Remove ${book.title} from My Library?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Remove'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted || _deleting) {
-      return;
-    }
-    final model = context.read<LibraryModel>();
-    setState(() {
-      _deleting = true;
-      _error = null;
-    });
+    setState(() => _confirmingDelete = true);
     try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Remove book?'),
+          content: Text('Remove ${book.title} from My Library?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Remove'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) {
+        return;
+      }
+      final model = context.read<LibraryModel>();
+      setState(() {
+        _deleting = true;
+        _deleteError = null;
+      });
       await model.delete(book.id);
       if (mounted) {
         Navigator.of(context).pop();
       }
     } on ApiException catch (error) {
       if (mounted) {
+        setState(() => _deleteError = error);
+      }
+    } finally {
+      if (mounted) {
         setState(() {
+          _confirmingDelete = false;
           _deleting = false;
-          _error = error.message;
         });
       }
     }
@@ -232,6 +243,7 @@ class _SavedBookDetailsScreenState extends State<SavedBookDetailsScreen> {
 
   List<Widget> _bookContent(LibraryBook book) {
     final saved = book.saved;
+    final catalogueError = book.catalogueError;
     final colors = Theme.of(context).colorScheme;
     return [
       _bookHeader(saved, book.catalogueDetails),
@@ -243,21 +255,32 @@ class _SavedBookDetailsScreenState extends State<SavedBookDetailsScreen> {
         saved.notes.isEmpty ? 'No notes yet.' : saved.notes,
       ),
       const Divider(height: 32),
-      _textSection('Description', book.description),
+      if (catalogueError == null)
+        _textSection('Description', book.description)
+      else
+        ErrorView(
+          message: catalogueError is NotFoundException
+              ? 'The catalogue description is no longer available.'
+              : apiErrorMessage(catalogueError),
+          onRetry: canRetryApiError(catalogueError) ? _retry : null,
+        ),
       const SizedBox(height: 16),
-      if (_error != null)
-        Text(_error ?? '', style: TextStyle(color: colors.error)),
+      if (_deleteError != null)
+        Text(
+          apiErrorMessage(_deleteError),
+          style: TextStyle(color: colors.error),
+        ),
       Wrap(
         spacing: 8,
         runSpacing: 8,
         children: [
           FilledButton.icon(
-            onPressed: _deleting ? null : () => _edit(book),
+            onPressed: _busy ? null : () => _edit(book),
             icon: const Icon(Icons.edit_outlined),
             label: const Text('Edit'),
           ),
           OutlinedButton.icon(
-            onPressed: _deleting ? null : () => _delete(saved),
+            onPressed: _busy ? null : () => _delete(saved),
             style: OutlinedButton.styleFrom(foregroundColor: colors.error),
             icon: _deleting
                 ? const SizedBox.square(
@@ -265,7 +288,7 @@ class _SavedBookDetailsScreenState extends State<SavedBookDetailsScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.delete_outline),
-            label: const Text('Delete'),
+            label: Text(canRetryApiError(_deleteError) ? 'Retry' : 'Delete'),
           ),
         ],
       ),
@@ -274,7 +297,7 @@ class _SavedBookDetailsScreenState extends State<SavedBookDetailsScreen> {
 
   Widget _content(AsyncSnapshot<LibraryBook> snapshot) {
     if (snapshot.connectionState != ConnectionState.done) {
-      return const Center(child: CircularProgressIndicator());
+      return const LoadingView();
     }
     final book = snapshot.data;
     if (book != null) {
@@ -289,15 +312,11 @@ class _SavedBookDetailsScreenState extends State<SavedBookDetailsScreen> {
       );
     }
     final error = snapshot.error;
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(error is ApiException ? error.message : 'Could not load book.'),
-          if (error is! NotFoundException)
-            TextButton(onPressed: _retry, child: const Text('Retry')),
-        ],
-      ),
+    return ErrorView(
+      message: error is ApiException
+          ? apiErrorMessage(error)
+          : 'Could not load book.',
+      onRetry: error is NotFoundException ? null : _retry,
     );
   }
 

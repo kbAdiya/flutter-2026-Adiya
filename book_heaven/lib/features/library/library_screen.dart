@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/api/api_exception.dart';
+import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/error_view.dart';
+import '../../core/widgets/loading_view.dart';
 import '../profile/settings_model.dart';
 import 'library_model.dart';
 import 'reading_status.dart';
@@ -81,32 +85,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
     ReadingStatus? activeFilter,
   ) {
     if (model.loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const LoadingView();
     }
     final error = model.error;
     if (error != null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(error.message, textAlign: TextAlign.center),
-            TextButton(onPressed: model.load, child: const Text('Retry')),
-          ],
-        ),
-      );
+      return ErrorView(message: apiErrorMessage(error), onRetry: model.load);
     }
     if (model.books.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Your library is empty.'),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Browse catalogue'),
-            ),
-          ],
-        ),
+      return EmptyState(
+        message: 'Your library is empty.',
+        actionLabel: 'Browse catalogue',
+        onAction: () => Navigator.of(context).pop(),
       );
     }
 
@@ -115,17 +104,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
         if (activeFilter == null || activeFilter == book.status) book,
     ];
     if (visibleBooks.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('No books match this status.'),
-            TextButton(
-              onPressed: _savingFilter ? null : () => _selectFilter(null),
-              child: const Text('Show all books'),
-            ),
-          ],
-        ),
+      return EmptyState(
+        message: 'No books match this status.',
+        actionLabel: 'Show all books',
+        onAction: _savingFilter ? null : () => _selectFilter(null),
       );
     }
 

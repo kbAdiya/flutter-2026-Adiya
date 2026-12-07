@@ -87,8 +87,8 @@ class LibraryModel extends ChangeNotifier {
         Book(key: saved.bookId, title: saved.title),
       );
       return LibraryBook(saved: saved, catalogueDetails: details);
-    } on ApiException {
-      return LibraryBook(saved: saved);
+    } on ApiException catch (error) {
+      return LibraryBook(saved: saved, catalogueError: error);
     }
   }
 

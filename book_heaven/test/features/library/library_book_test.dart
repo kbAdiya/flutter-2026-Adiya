@@ -29,5 +29,6 @@ void main() {
     );
     expect(missing.saved.title, 'Dune');
     expect(missing.catalogueDetails, isNull);
+    expect(missing.catalogueError, isA<NotFoundException>());
   });
 }

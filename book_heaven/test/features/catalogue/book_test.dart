@@ -12,7 +12,13 @@ void main() {
 
     expect(
       () => Book.fromJson({...json, 'key': 123}),
-      throwsA(isA<BadResponseException>()),
+      throwsA(
+        isA<BadResponseException>().having(
+          (error) => error.field,
+          'field',
+          'key',
+        ),
+      ),
     );
   });
 }

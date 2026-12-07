@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/env.dart';
+import '../../core/widgets/error_view.dart';
 import '../library/library_model.dart';
 import '../library/saved_book.dart';
 import '../library/saved_book_form_screen.dart';
@@ -90,21 +91,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
           builder: (context, snapshot) => ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: BookCover(
-                  coverId: snapshot.data?.coverId ?? book.coverId,
-                  large: true,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                book.title,
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              Text('Authors: ${book.authorLabel}'),
-              Text('First published: ${book.firstPublishYear ?? 'Unknown'}'),
-              Text('Editions: ${book.editionCount ?? 'Unknown'}'),
+              _buildBookHeading(book, snapshot.data?.coverId ?? book.coverId),
               const SizedBox(height: 20),
               Text(
                 'Description',
@@ -138,6 +125,20 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     );
   }
 
+  Widget _buildBookHeading(Book book, int? coverId) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        BookCover(coverId: coverId, large: true),
+        const SizedBox(height: 12),
+        Text(book.title, style: Theme.of(context).textTheme.headlineMedium),
+        Text('Authors: ${book.authorLabel}'),
+        Text('First published: ${book.firstPublishYear ?? 'Unknown'}'),
+        Text('Editions: ${book.editionCount ?? 'Unknown'}'),
+      ],
+    );
+  }
+
   Widget _buildDescription(AsyncSnapshot<BookDetails> snapshot) {
     if (snapshot.connectionState != ConnectionState.done) {
       return const Padding(
@@ -150,24 +151,11 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     }
 
     final error = snapshot.error;
-    final message = error is ApiException
-        ? switch (error) {
-            NotFoundException() => 'This book is no longer available. Go back.',
-            NoConnectionException() => 'Offline. Check your connection.',
-            ServerApiException(:final message) => message,
-            ClientApiException(:final message) => message,
-            UnauthorizedException() => 'Please sign in again.',
-            BadResponseException() => 'Could not load the book description.',
-            ConfigurationException(:final message) => message,
-          }
-        : 'Could not load the book description.';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(message),
-        if (error is! NotFoundException)
-          TextButton(onPressed: _retry, child: const Text('Retry')),
-      ],
+    return ErrorView(
+      message: error is ApiException
+          ? apiErrorMessage(error)
+          : 'Could not load the book description.',
+      onRetry: error is NotFoundException ? null : _retry,
     );
   }
 }

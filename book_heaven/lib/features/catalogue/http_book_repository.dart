@@ -20,7 +20,7 @@ class HttpBookRepository implements BookRepository {
     }
     final data = await _api.get('$path.json');
     if (data is! Map<String, dynamic>) {
-      throw const BadResponseException('work');
+      throw BadResponseException.invalidField('Open Library work response');
     }
     return BookDetails.fromJson(data);
   }
@@ -65,23 +65,34 @@ class HttpBookRepository implements BookRepository {
       },
     );
 
-    try {
-      final payload = data as Map<String, dynamic>;
-      final rawBooks = payload['docs'] as List<dynamic>;
-      final List<Book> books = [];
-      for (final rawBook in rawBooks) {
-        books.add(Book.fromJson(rawBook as Map<String, dynamic>));
-      }
-      final total = (payload['numFound'] ?? payload['num_found']) as num?;
-      if (total == null) {
-        throw const BadResponseException('numFound');
-      }
-      final bool hasNextPage =
-          books.length == limit &&
-          (page * limit < total || payload['numFoundExact'] == false);
-      return (books: books, hasNextPage: hasNextPage, fromCache: false);
-    } on TypeError {
-      throw const BadResponseException('docs/book fields');
+    if (data is! Map<String, dynamic>) {
+      throw BadResponseException.invalidField('Open Library search response');
     }
+    final rawBooks = data['docs'];
+    if (rawBooks is! List<dynamic>) {
+      throw BadResponseException.invalidField('docs');
+    }
+    final List<Book> books = [];
+    for (final rawBook in rawBooks) {
+      if (rawBook is! Map<String, dynamic>) {
+        throw BadResponseException.invalidField('docs');
+      }
+      books.add(Book.fromJson(rawBook));
+    }
+    final totalField =
+        data['numFound'] == null && data.containsKey('num_found')
+        ? 'num_found'
+        : 'numFound';
+    final total = data[totalField];
+    if (total is! num || !total.isFinite) {
+      throw BadResponseException.invalidField(totalField);
+    }
+    final totalIsExact = data['numFoundExact'];
+    if (totalIsExact is! bool?) {
+      throw BadResponseException.invalidField('numFoundExact');
+    }
+    final bool hasNextPage =
+        books.length == limit && (page * limit < total || totalIsExact == false);
+    return (books: books, hasNextPage: hasNextPage, fromCache: false);
   }
 }

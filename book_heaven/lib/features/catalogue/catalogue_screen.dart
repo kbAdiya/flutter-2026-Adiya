@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/error_view.dart';
+import '../../core/widgets/loading_view.dart';
 import '../library/library_screen.dart';
 import '../profile/about_screen.dart';
 import '../profile/profile_screen.dart';
@@ -198,16 +201,18 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
   Widget _buildContent(CatalogueModel model) {
     switch (model.status) {
       case CatalogueStatus.loading:
-        return const Center(child: CircularProgressIndicator());
+        return const LoadingView();
       case CatalogueStatus.empty:
-        return Center(
-          child: TextButton(
-            onPressed: () => _clearSearch(category: CatalogueCategory.all),
-            child: const Text('No books found. Browse all fiction'),
-          ),
+        return EmptyState(
+          message: 'No books found.',
+          actionLabel: 'Browse all fiction',
+          onAction: () => _clearSearch(category: CatalogueCategory.all),
         );
       case CatalogueStatus.error:
-        return _buildError(model.error, model.load);
+        return ErrorView(
+          message: apiErrorMessage(model.error),
+          onRetry: model.load,
+        );
       case CatalogueStatus.data:
         return _buildBookList(
           model.books,
@@ -215,30 +220,6 @@ class _CatalogueScreenState extends State<CatalogueScreen> {
           showCovers: !model.fromCache,
         );
     }
-  }
-
-  Widget _buildError(ApiException? error, Future<void> Function() onRetry) {
-    final String message = switch (error) {
-      null => 'Something went wrong',
-      NoConnectionException() => 'Offline. Check your connection.',
-      UnauthorizedException() => 'Please sign in again.',
-      NotFoundException() => 'This resource is gone. Go back.',
-      ClientApiException() => error.message,
-      ServerApiException() => error.message,
-      BadResponseException() => 'Invalid server response.',
-      ConfigurationException() => error.message,
-    };
-
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(message),
-          const SizedBox(height: 12),
-          ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
-        ],
-      ),
-    );
   }
 
   Widget _buildBookList(

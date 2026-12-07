@@ -28,20 +28,17 @@ class HttpSavedBookRepository implements SavedBookRepository {
   }
 
   SavedBook _parseBook(Object? json) {
-    try {
-      return SavedBook.fromJson(json as Map<String, dynamic>);
-    } on TypeError {
-      throw const BadResponseException('savedBooks fields');
-    } on FormatException {
-      throw const BadResponseException('savedBooks status or date');
+    if (json is! Map<String, dynamic>) {
+      throw BadResponseException.invalidField('savedBooks.entry');
     }
+    return SavedBook.fromJson(json);
   }
 
   @override
   Future<List<SavedBook>> getAll() async {
     final data = await _api.get(_path);
     if (data is! List<dynamic>) {
-      throw const BadResponseException('savedBooks list');
+      throw BadResponseException.invalidField('savedBooks.list');
     }
     return data.map(_parseBook).toList();
   }

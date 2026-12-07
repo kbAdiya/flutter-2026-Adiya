@@ -1,3 +1,7 @@
+import 'dart:developer';
+
+import 'package:flutter/foundation.dart';
+
 sealed class ApiException implements Exception {
   const ApiException(this.message);
   final String message;
@@ -33,9 +37,34 @@ final class ServerApiException extends ApiException {
 final class BadResponseException extends ApiException {
   const BadResponseException(this.field)
     : super('Invalid server response: $field');
+
+  factory BadResponseException.invalidField(String field) {
+    if (kDebugMode) {
+      log('Invalid response field: $field', name: 'api');
+    }
+    return BadResponseException(field);
+  }
+
   final String field;
 }
 
 final class ConfigurationException extends ApiException {
   const ConfigurationException(super.message);
+}
+
+String apiErrorMessage(ApiException? error) {
+  return switch (error) {
+    null => 'Something went wrong.',
+    NoConnectionException() => 'Offline. Check your connection.',
+    UnauthorizedException() => 'Please sign in again.',
+    NotFoundException() => 'This item is no longer available. Go back.',
+    ClientApiException(:final message) => message,
+    ServerApiException(:final message) => message,
+    BadResponseException() => 'Invalid server response.',
+    ConfigurationException(:final message) => message,
+  };
+}
+
+bool canRetryApiError(ApiException? error) {
+  return error is NoConnectionException || error is ServerApiException;
 }

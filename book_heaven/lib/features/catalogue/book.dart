@@ -35,23 +35,41 @@ class Book {
   }
 
   factory Book.fromJson(Map<String, dynamic> json) {
-    try {
-      final dynamic namesValue = json['author_name'];
-      List<String> names = <String>[];
-      if (namesValue != null) {
-        names = List<String>.unmodifiable(namesValue as List<dynamic>);
-      }
-      return Book(
-        key: json['key'] as String,
-        title: json['title'] as String,
-        authors: names,
-        firstPublishYear: (json['first_publish_year'] as num?)?.toInt(),
-        coverId: (json['cover_i'] as num?)?.toInt(),
-        editionCount: (json['edition_count'] as num?)?.toInt(),
-      );
-    } on TypeError {
-      throw const BadResponseException('Book fields');
+    final key = json['key'];
+    if (key is! String) {
+      throw BadResponseException.invalidField('key');
     }
+    final title = json['title'];
+    if (title is! String) {
+      throw BadResponseException.invalidField('title');
+    }
+    final names = json['author_name'];
+    if (names is! List<dynamic>?) {
+      throw BadResponseException.invalidField('author_name');
+    }
+    if (names != null && names.any((name) => name is! String)) {
+      throw BadResponseException.invalidField('author_name');
+    }
+    final year = json['first_publish_year'];
+    if (year is! num? || (year != null && !year.isFinite)) {
+      throw BadResponseException.invalidField('first_publish_year');
+    }
+    final cover = json['cover_i'];
+    if (cover is! num? || (cover != null && !cover.isFinite)) {
+      throw BadResponseException.invalidField('cover_i');
+    }
+    final editions = json['edition_count'];
+    if (editions is! num? || (editions != null && !editions.isFinite)) {
+      throw BadResponseException.invalidField('edition_count');
+    }
+    return Book(
+      key: key,
+      title: title,
+      authors: List<String>.unmodifiable(names ?? const <String>[]),
+      firstPublishYear: year?.toInt(),
+      coverId: cover?.toInt(),
+      editionCount: editions?.toInt(),
+    );
   }
 
   Map<String, dynamic> toJson() {

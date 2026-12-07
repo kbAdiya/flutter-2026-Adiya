@@ -41,7 +41,8 @@ void main() {
     await tester.enterText(field, 'No matching book');
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
-    expect(find.text('No books found. Browse all fiction'), findsOneWidget);
+    expect(find.text('No books found.'), findsOneWidget);
+    expect(find.text('Browse all fiction'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Clear search'));
     await tester.pumpAndSettle();

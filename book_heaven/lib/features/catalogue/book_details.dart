@@ -14,18 +14,24 @@ class BookDetails {
     } else if (description is Map<String, dynamic>) {
       final value = description['value'];
       if (value is! String) {
-        throw const BadResponseException('work description.value');
+        throw BadResponseException.invalidField('description.value');
       }
       text = value;
     } else if (description != null) {
-      throw const BadResponseException('work description');
+      throw BadResponseException.invalidField('description');
     }
 
     int? coverId;
     final covers = json['covers'];
-    if (covers is List<dynamic>) {
+    if (covers is! List<dynamic>?) {
+      throw BadResponseException.invalidField('covers');
+    }
+    if (covers != null) {
       for (final cover in covers) {
         if (cover is num && cover > 0) {
+          if (!cover.isFinite) {
+            throw BadResponseException.invalidField('covers');
+          }
           coverId = cover.toInt();
           break;
         }

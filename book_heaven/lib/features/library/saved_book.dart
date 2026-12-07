@@ -1,3 +1,4 @@
+import '../../core/api/api_exception.dart';
 import 'reading_status.dart';
 
 class SavedBook {
@@ -24,36 +25,66 @@ class SavedBook {
   final DateTime? createdAt;
 
   factory SavedBook.fromJson(Map<String, dynamic> json) {
-    final status = json['status'] as String;
-    final rating = (json['rating'] as num?)?.toInt();
+    final id = json['id'];
+    if (id is! String) {
+      throw BadResponseException.invalidField('id');
+    }
+    final bookId = json['bookId'];
+    if (bookId is! String) {
+      throw BadResponseException.invalidField('bookId');
+    }
+    final title = json['title'];
+    if (title is! String) {
+      throw BadResponseException.invalidField('title');
+    }
+    final status = json['status'];
+    if (status is! String) {
+      throw BadResponseException.invalidField('status');
+    }
+    final rawRating = json['rating'];
+    if (rawRating is! num? || (rawRating != null && !rawRating.isFinite)) {
+      throw BadResponseException.invalidField('rating');
+    }
+    final notes = json['notes'];
+    if (notes is! String?) {
+      throw BadResponseException.invalidField('notes');
+    }
+    final rating = rawRating?.toInt();
     return SavedBook(
-      id: json['id'] as String,
-      bookId: json['bookId'] as String,
-      title: json['title'] as String,
+      id: id,
+      bookId: bookId,
+      title: title,
       status: ReadingStatus.values.firstWhere(
         (value) => value.label == status || value.name == status,
-        orElse: () => throw FormatException('Unknown status: $status'),
+        orElse: () => throw BadResponseException.invalidField('status'),
       ),
       rating: rating == 0 ? null : rating,
-      notes: json['notes'] as String? ?? '',
-      startedAt: _readDate(json['startedAt']),
-      finishedAt: _readDate(json['finishedAt']),
-      createdAt: _readDate(json['createdAt']),
+      notes: notes ?? '',
+      startedAt: _readDate(json['startedAt'], 'startedAt'),
+      finishedAt: _readDate(json['finishedAt'], 'finishedAt'),
+      createdAt: _readDate(json['createdAt'], 'createdAt'),
     );
   }
 
-  static DateTime? _readDate(Object? value) {
+  static DateTime? _readDate(Object? value, String field) {
     if (value == null || value == '') {
       return null;
     }
     if (value is num) {
       final milliseconds = value.abs() < 100000000000 ? value * 1000 : value;
-      return DateTime.fromMillisecondsSinceEpoch(
-        milliseconds.toInt(),
-        isUtc: true,
-      );
+      if (milliseconds.abs() <= 8640000000000000) {
+        return DateTime.fromMillisecondsSinceEpoch(
+          milliseconds.toInt(),
+          isUtc: true,
+        );
+      }
+    } else if (value is String) {
+      final date = DateTime.tryParse(value);
+      if (date != null) {
+        return date;
+      }
     }
-    return DateTime.parse(value as String);
+    throw BadResponseException.invalidField(field);
   }
 
   Map<String, dynamic> toJson() => {

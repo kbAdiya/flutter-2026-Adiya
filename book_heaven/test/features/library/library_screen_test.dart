@@ -43,7 +43,7 @@ void main() {
       );
       await library.load();
       await tester.pumpAndSettle();
-      expect(find.text('No internet connection'), findsOneWidget);
+      expect(find.text('Offline. Check your connection.'), findsOneWidget);
 
       repository.shouldFail = false;
       await tester.tap(find.text('Retry'));
