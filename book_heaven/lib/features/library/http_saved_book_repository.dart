@@ -22,7 +22,7 @@ class HttpSavedBookRepository implements SavedBookRepository {
 
   String _itemPath(String id) {
     if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(id)) {
-      throw const BadResponseException('savedBooks id');
+      throw BadResponseException.invalidField('savedBooks.id');
     }
     return '$_path/$id';
   }
@@ -31,7 +31,11 @@ class HttpSavedBookRepository implements SavedBookRepository {
     if (json is! Map<String, dynamic>) {
       throw BadResponseException.invalidField('savedBooks.entry');
     }
-    return SavedBook.fromJson(json);
+    try {
+      return SavedBook.fromJson(json);
+    } on BadResponseException catch (error) {
+      throw BadResponseException.invalidField('savedBooks.${error.field}');
+    }
   }
 
   @override

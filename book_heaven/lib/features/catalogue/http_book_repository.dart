@@ -16,13 +16,17 @@ class HttpBookRepository implements BookRepository {
   Future<BookDetails> getDetails(Book book) async {
     final path = book.workPath;
     if (path == null) {
-      throw const BadResponseException('work key');
+      throw BadResponseException.invalidField('works.key');
     }
     final data = await _api.get('$path.json');
     if (data is! Map<String, dynamic>) {
-      throw BadResponseException.invalidField('Open Library work response');
+      throw BadResponseException.invalidField('works.response');
     }
-    return BookDetails.fromJson(data);
+    try {
+      return BookDetails.fromJson(data);
+    } on BadResponseException catch (error) {
+      throw BadResponseException.invalidField('works.${error.field}');
+    }
   }
 
   @override
@@ -66,18 +70,22 @@ class HttpBookRepository implements BookRepository {
     );
 
     if (data is! Map<String, dynamic>) {
-      throw BadResponseException.invalidField('Open Library search response');
+      throw BadResponseException.invalidField('search.response');
     }
     final rawBooks = data['docs'];
     if (rawBooks is! List<dynamic>) {
-      throw BadResponseException.invalidField('docs');
+      throw BadResponseException.invalidField('search.docs');
     }
     final List<Book> books = [];
     for (final rawBook in rawBooks) {
       if (rawBook is! Map<String, dynamic>) {
-        throw BadResponseException.invalidField('docs');
+        throw BadResponseException.invalidField('search.docs');
       }
-      books.add(Book.fromJson(rawBook));
+      try {
+        books.add(Book.fromJson(rawBook));
+      } on BadResponseException catch (error) {
+        throw BadResponseException.invalidField('search.docs.${error.field}');
+      }
     }
     final totalField =
         data['numFound'] == null && data.containsKey('num_found')
@@ -85,11 +93,11 @@ class HttpBookRepository implements BookRepository {
         : 'numFound';
     final total = data[totalField];
     if (total is! num || !total.isFinite) {
-      throw BadResponseException.invalidField(totalField);
+      throw BadResponseException.invalidField('search.$totalField');
     }
     final totalIsExact = data['numFoundExact'];
     if (totalIsExact is! bool?) {
-      throw BadResponseException.invalidField('numFoundExact');
+      throw BadResponseException.invalidField('search.numFoundExact');
     }
     final bool hasNextPage =
         books.length == limit && (page * limit < total || totalIsExact == false);

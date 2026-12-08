@@ -23,7 +23,8 @@ import 'features/profile/settings_model.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final auth = AuthModel(SecureStore());
+  final secureStore = SecureStore();
+  final auth = AuthModel(secureStore);
   final preferences = await SharedPreferences.getInstance();
   final profile = ProfileRepository(preferences);
   await Future.wait([auth.restore(), profile.recoverPhoto()]);
@@ -45,6 +46,7 @@ Future<void> main() async {
           ? null
           : ApiClient.standard(
               host: mockApi.authority,
+              secureStore: secureStore,
               onUnauthorized: auth.signOut,
             ),
       basePath: mockApi?.path.replaceFirst(RegExp(r'/+$'), '') ?? '',

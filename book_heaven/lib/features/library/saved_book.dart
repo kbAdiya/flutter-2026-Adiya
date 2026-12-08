@@ -27,27 +27,27 @@ class SavedBook {
   factory SavedBook.fromJson(Map<String, dynamic> json) {
     final id = json['id'];
     if (id is! String) {
-      throw BadResponseException.invalidField('id');
+      throw const BadResponseException('id');
     }
     final bookId = json['bookId'];
     if (bookId is! String) {
-      throw BadResponseException.invalidField('bookId');
+      throw const BadResponseException('bookId');
     }
     final title = json['title'];
     if (title is! String) {
-      throw BadResponseException.invalidField('title');
+      throw const BadResponseException('title');
     }
     final status = json['status'];
     if (status is! String) {
-      throw BadResponseException.invalidField('status');
+      throw const BadResponseException('status');
     }
     final rawRating = json['rating'];
     if (rawRating is! num? || (rawRating != null && !rawRating.isFinite)) {
-      throw BadResponseException.invalidField('rating');
+      throw const BadResponseException('rating');
     }
     final notes = json['notes'];
     if (notes is! String?) {
-      throw BadResponseException.invalidField('notes');
+      throw const BadResponseException('notes');
     }
     final rating = rawRating?.toInt();
     return SavedBook(
@@ -56,7 +56,7 @@ class SavedBook {
       title: title,
       status: ReadingStatus.values.firstWhere(
         (value) => value.label == status || value.name == status,
-        orElse: () => throw BadResponseException.invalidField('status'),
+        orElse: () => throw const BadResponseException('status'),
       ),
       rating: rating == 0 ? null : rating,
       notes: notes ?? '',
@@ -84,7 +84,7 @@ class SavedBook {
         return date;
       }
     }
-    throw BadResponseException.invalidField(field);
+    throw BadResponseException(field);
   }
 
   Map<String, dynamic> toJson() => {

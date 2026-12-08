@@ -1,5 +1,6 @@
 import '../../core/api/api_exception.dart';
 import 'book.dart';
+import 'book_description.dart';
 import 'book_details.dart';
 import 'book_repository.dart';
 import 'catalogue_category.dart';
@@ -20,7 +21,12 @@ class FakeBookRepository implements BookRepository {
     if (shouldFail) {
       throw const BadResponseException('fake response');
     }
-    return BookDetails(description: _descriptions[book.key]);
+    final description = _descriptions[book.key];
+    return BookDetails(
+      bookDescription: description == null
+          ? null
+          : BookDescription(description),
+    );
   }
 
   static final _books = <({Book book, CatalogueCategory? genre})>[

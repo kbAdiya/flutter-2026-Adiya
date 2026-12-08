@@ -37,30 +37,30 @@ class Book {
   factory Book.fromJson(Map<String, dynamic> json) {
     final key = json['key'];
     if (key is! String) {
-      throw BadResponseException.invalidField('key');
+      throw const BadResponseException('key');
     }
     final title = json['title'];
     if (title is! String) {
-      throw BadResponseException.invalidField('title');
+      throw const BadResponseException('title');
     }
     final names = json['author_name'];
     if (names is! List<dynamic>?) {
-      throw BadResponseException.invalidField('author_name');
+      throw const BadResponseException('author_name');
     }
     if (names != null && names.any((name) => name is! String)) {
-      throw BadResponseException.invalidField('author_name');
+      throw const BadResponseException('author_name');
     }
     final year = json['first_publish_year'];
     if (year is! num? || (year != null && !year.isFinite)) {
-      throw BadResponseException.invalidField('first_publish_year');
+      throw const BadResponseException('first_publish_year');
     }
     final cover = json['cover_i'];
     if (cover is! num? || (cover != null && !cover.isFinite)) {
-      throw BadResponseException.invalidField('cover_i');
+      throw const BadResponseException('cover_i');
     }
     final editions = json['edition_count'];
     if (editions is! num? || (editions != null && !editions.isFinite)) {
-      throw BadResponseException.invalidField('edition_count');
+      throw const BadResponseException('edition_count');
     }
     return Book(
       key: key,

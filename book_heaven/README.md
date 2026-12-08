@@ -1,6 +1,11 @@
 # BookHeaven
 
-Flutter reading library: discover books with Open Library and manage saved books through MockAPI.
+BookHeaven is a Flutter app for finding books and keeping a reading list with ratings and notes.
+
+
+## Demo video
+
+Record about two minutes on the phone. Show sign-in, search, saving a book and changing its reading status in My Library. Add the recording to `docs/` or link to it here.
 
 ## Start
 1. Open the `book_heaven/` directory and run `flutter pub get`.
@@ -37,19 +42,45 @@ keyAlias=bookheaven
 keyPassword=YOUR_KEY_PASSWORD
 ```
 
-Build the production APK from the BookHeaven directory:
+For the next release, set `version: 1.1.0+2` in `pubspec.yaml` before building the production APK from the BookHeaven directory.
 
 ```cmd
-flutter build apk --release --target-platform=android-arm64 --split-per-abi --obfuscate --split-debug-info=releases/1.0.0+1/symbols --dart-define-from-file=env/dev.local.json --dart-define-from-file=env/prod.json
+flutter build apk --release --target-platform=android-arm64 --split-per-abi --obfuscate --split-debug-info=releases/1.1.0+2/symbols --dart-define-from-file=env/dev.local.json --dart-define-from-file=env/prod.json
 ```
 
-Copy `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` to `releases/1.0.0+1/` alongside the `symbols/` folder from the same build. This ARM64-only build produces one file, `app.android-arm64.symbols`. For each update, use a new archive folder matching the full version in `pubspec.yaml` and keep previous APKs and symbols together. Keep a backup of the keystore and the release archive.
+Copy `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` to `releases/1.1.0+2/` alongside the `symbols/` folder from the same build. This ARM64-only build produces `app.android-arm64.symbols`. Keep earlier APKs and matching symbols in their own version folders.
 
-On an Android phone, check that About shows `1.0.0`, `release`, `prod` and `Real`. The ARM64 APK reports build `2001` because Flutter includes the architecture offset in the Android version code. Test the catalogue and saved-book changes over mobile data. Attach the APK from the local archive to GitHub Release `v1.0.0`. See [CHANGELOG.md](CHANGELOG.md) for the milestone notes.
+Install that APK on an Android phone. Check the catalogue and My Library over mobile data, and open About to confirm `1.1.0`, `release`, `prod`, `Real` and the API hosts. Record the build number shown on the phone. Attach the APK to GitHub Release `v1.1.0` and update the [changelog](CHANGELOG.md).
+
+## Final release checklist
+
+- [x] 1. The Android application ID is `kz.adiya.bookheaven`. [Gradle config](android/app/build.gradle.kts)
+- [ ] 2. Update the app version and build number to `1.1.0+2`. [Version file](pubspec.yaml)
+- [x] 3. The Android app has the BookHeaven name and a custom icon. [Manifest](android/app/src/main/AndroidManifest.xml) · [Adaptive icon](android/app/src/main/res/mipmap-anydpi-v26/bookheaven_launcher.xml)
+- [x] 4. The app has a custom splash screen, including Android 12 and later. [Splash setup](android/app/src/main/res/values-v31/styles.xml)
+- [ ] 5. Run analysis, formatting, tests and the layer check. Add the results under Verification.
+- [x] 6. Dart code uses debug-only logs through `kDebugMode`. [API request logging](lib/core/api/api_client.dart)
+- [ ] 7. Check that signing files and credentials are absent from Git history. [Ignore rules](.gitignore)
+- [x] 8. Android declares internet and camera permissions, and iOS explains camera and photo access. [Android manifest](android/app/src/main/AndroidManifest.xml) · [iOS settings](ios/Runner/Info.plist)
+- [x] 9. API requests use HTTPS and a 10-second timeout. [API client](lib/core/api/api_client.dart)
+- [ ] 10. Build the signed ARM64 APK with `env/prod.json` and save the certificate check in `docs/`.
+- [ ] 11. Build with obfuscation and archive the matching symbols in `releases/1.1.0+2/`.
+- [ ] 12. Install the APK directly on an Android phone and test it over mobile data.
+- [ ] 13. Check first launch, offline mode, denied photo permissions and screen rotation.
+- [ ] 14. Confirm the version, build, mode, environment and hosts in About and add `docs/screenshot_about_release.png`.
 
 ## Verification
 
-Run `flutter analyze`, `flutter test` and `bash tool/check_layers.sh` from `book_heaven/`. The current test suite has 17 tests covering API errors, both list screens, cached results, saved-book CRUD, session restoration, profile preferences, and layouts at 600 px.
+Run these commands from `book_heaven/`. The suite contains 19 tests for API errors, the two lists, cache, saved-book actions, sign-in, settings and layouts at 600 px.
+
+```powershell
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test --no-pub
+& "C:\Program Files\Git\bin\bash.exe" tool/check_layers.sh
+```
+
+Add the actual analysis and formatting output and the offline test result here after running the checks.
 
 ## Status
 BookHeaven has a searchable Open Library catalogue, book details, and saved-book CRUD through MockAPI. Local fake repositories let you try both features offline.
@@ -59,8 +90,30 @@ The catalogue keeps its last successful page in a local file. When Open Library 
 Open Profile & Settings from the catalogue toolbar to change the theme or set a profile photo. Choose a reading status in My Library. The theme, photo, and most recent library filter survive restarts.
 
 ## Architecture
-- `main.dart` chooses the HTTP or fake repository and provides `CatalogueModel` with Provider.
-- `lib/core/` contains shared types such as API exceptions and environment configuration.
-- `lib/features/catalogue/` keeps `book.dart`, the repositories, `catalogue_model.dart` and `catalogue_screen.dart` together, following the `users` feature in practice14.
-- The screen reads `CatalogueModel`, and the model loads data through the `BookRepository` interface.
-- Follow the same layout for future features under `lib/features/` and mirror each feature in `test/features/`. Keep reusable feature widgets under that feature's `widgets/` folder as they grow.
+
+- `main.dart` chooses the real or fake repositories and provides the models to the screens.
+- `lib/core/` holds the API client, storage, environment settings and shared widgets.
+- `lib/features/` groups the catalogue, library and profile code by feature.
+- Screens read their models, and the models use repositories to load or save data.
+- `test/` contains model, repository and widget tests.
+
+## Team
+
+| Owner | Areas |
+| --- | --- |
+| Adiya | Catalogue, My Library, sign-in, profile, shared code, tests and Android release |
+
+See [TEAM.md](TEAM.md) for the full list of responsibilities and the contribution record.
+
+## Decisions
+
+- Open Library supplies the book catalogue. **Adiya**
+- MockAPI stores saved books and handles edits and deletions. **Adiya**
+- Separate repositories handle requests for the catalogue and library. **Adiya**
+- Fake repositories provide sample data for the offline defence. **Adiya**
+- Secure storage remembers the demo sign-in token. **Adiya**
+- A local file keeps the most recent catalogue results for offline use. **Adiya**
+- Search waits 500 ms before sending a new request. **Adiya**
+- Next and Previous show one page of 20 books at a time. **Adiya**
+
+See [project decisions](docs/decisions.md) for the alternatives and [package review](docs/packages.md) for the dependencies.

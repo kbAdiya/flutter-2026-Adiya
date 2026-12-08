@@ -1,36 +1,38 @@
 import '../../core/api/api_exception.dart';
+import 'book_description.dart';
 
 class BookDetails {
-  const BookDetails({this.description, this.coverId});
+  const BookDetails({this.bookDescription, this.coverId});
 
-  final String? description;
+  final BookDescription? bookDescription;
   final int? coverId;
 
+  String? get description {
+    final text = bookDescription?.value.trim();
+    return text == '' ? null : text;
+  }
+
   factory BookDetails.fromJson(Map<String, dynamic> json) {
-    final description = json['description'];
-    String? text;
-    if (description is String) {
-      text = description;
-    } else if (description is Map<String, dynamic>) {
-      final value = description['value'];
-      if (value is! String) {
-        throw BadResponseException.invalidField('description.value');
-      }
-      text = value;
-    } else if (description != null) {
-      throw BadResponseException.invalidField('description');
+    final rawDescription = json['description'];
+    BookDescription? description;
+    if (rawDescription is String) {
+      description = BookDescription(rawDescription);
+    } else if (rawDescription is Map<String, dynamic>) {
+      description = BookDescription.fromJson(rawDescription);
+    } else if (rawDescription != null) {
+      throw const BadResponseException('description');
     }
 
     int? coverId;
     final covers = json['covers'];
     if (covers is! List<dynamic>?) {
-      throw BadResponseException.invalidField('covers');
+      throw const BadResponseException('covers');
     }
     if (covers != null) {
       for (final cover in covers) {
         if (cover is num && cover > 0) {
           if (!cover.isFinite) {
-            throw BadResponseException.invalidField('covers');
+            throw const BadResponseException('covers');
           }
           coverId = cover.toInt();
           break;
@@ -38,21 +40,19 @@ class BookDetails {
       }
     }
 
-    final trimmed = text?.trim();
-    return BookDetails(
-      description: trimmed == '' ? null : trimmed,
-      coverId: coverId,
-    );
+    return BookDetails(bookDescription: description, coverId: coverId);
   }
 
   Map<String, dynamic> toJson() => {
-    'description': description,
+    'description': bookDescription?.toJson(),
     'covers': [if (coverId != null) coverId],
   };
 
   BookDetails copyWith({String? description, int? coverId}) {
     return BookDetails(
-      description: description ?? this.description,
+      bookDescription: description == null
+          ? bookDescription
+          : BookDescription(description),
       coverId: coverId ?? this.coverId,
     );
   }

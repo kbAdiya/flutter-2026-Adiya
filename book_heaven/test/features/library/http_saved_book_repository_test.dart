@@ -1,19 +1,26 @@
 import 'dart:convert';
 
 import 'package:book_heaven/core/api/api_client.dart';
+import 'package:book_heaven/core/api/api_exception.dart';
+import 'package:book_heaven/core/storage/secure_store.dart';
 import 'package:book_heaven/features/library/http_saved_book_repository.dart';
 import 'package:book_heaven/features/library/saved_book.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
-  test('sends the five savedBooks requests to MockAPI', () async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('sends the five savedBooks requests with a Bearer token', () async {
+    FlutterSecureStorage.setMockInitialValues({'token': 'demo'});
     final requests = <String>[];
     const bookJson =
         '{"id":"1","bookId":"OL1W","title":"Dune","status":"Want to Read"}';
     final client = MockClient((request) async {
       requests.add('${request.method} ${request.url.path}');
+      expect(request.headers['authorization'], 'Bearer demo');
       if (request.method == 'POST') {
         expect(request.headers['content-type'], contains('application/json'));
         final data = jsonDecode(request.body) as Map<String, dynamic>;
@@ -31,7 +38,7 @@ void main() {
     });
     addTearDown(client.close);
     final repository = HttpSavedBookRepository(
-      ApiClient(client, host: 'example.com'),
+      ApiClient(client, host: 'example.com', secureStore: SecureStore()),
       basePath: '/api/v1',
     );
 
@@ -50,5 +57,29 @@ void main() {
       'PUT /api/v1/savedBooks/1',
       'DELETE /api/v1/savedBooks/1',
     ]);
+  });
+
+  test('a malformed saved book reports its resource and field', () async {
+    final client = MockClient((_) async {
+      return http.Response(
+        '{"id":"1","bookId":"OL1W","title":"Dune","status":123}',
+        200,
+      );
+    });
+    addTearDown(client.close);
+    final repository = HttpSavedBookRepository(
+      ApiClient(client, host: 'example.com'),
+    );
+
+    await expectLater(
+      repository.getById('1'),
+      throwsA(
+        isA<BadResponseException>().having(
+          (error) => error.field,
+          'field',
+          'savedBooks.status',
+        ),
+      ),
+    );
   });
 }
