@@ -4,11 +4,9 @@ BookHeaven is a Flutter app for finding books and keeping a reading list with ra
 
 ## Screenshots
 
-| Catalogue | My Library | Saved book |
-| --- | --- | --- |
-| <img src="docs/5240443839175142142.jpg" alt="Book catalogue" width="180"> | <img src="docs/5240443839175142140.jpg" alt="My Library" width="180"> | <img src="docs/5240443839175142141.jpg" alt="Saved book details" width="180"> |
-
-Add the fourth screenshot, `docs/screenshot_about_release.png`, after checking About on the installed release APK.
+| Catalogue | My Library | Saved book | About in release mode |
+| --- | --- | --- | --- |
+| <img src="docs/5240443839175142142.jpg" alt="Book catalogue" width="180"> | <img src="docs/5240443839175142140.jpg" alt="My Library" width="180"> | <img src="docs/5240443839175142141.jpg" alt="Saved book details" width="180"> | <img src="docs/screenshot_about_release.png" alt="About shows BookHeaven 1.1.0, build 2002, release, prod and Real mode" width="180"> |
 
 ## Demo video
 
@@ -57,7 +55,9 @@ flutter build apk --release --target-platform=android-arm64 --split-per-abi --ob
 
 Copy `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` to `releases/1.1.0+2/` alongside the `symbols/` folder from the same build. This ARM64-only build produces `app.android-arm64.symbols`. Keep earlier APKs and matching symbols in their own version folders.
 
-Install that APK on an Android phone. Check the catalogue and My Library over mobile data, and open About to confirm `1.1.0`, `release`, `prod`, `Real` and the API hosts. Record the build number shown on the phone. Attach the APK to GitHub Release `v1.1.0` and use the [1.1.0 changelog entry](CHANGELOG.md#110) for the release notes.
+The signed ARM64 APK was installed on an Android phone. About shows `1.1.0 (build 2002)`, `release`, `prod`, `Real` and both API hosts. The APK signature was verified using `apksigner`, and `keytool` printed its public certificate. [About screenshot](docs/screenshot_about_release.png) · [Certificate verification](docs/release-certificate.txt)
+
+Attach the APK to GitHub Release `v1.1.0` and use the [1.1.0 changelog entry](CHANGELOG.md#110) for the release notes.
 
 ## Final release checklist
 
@@ -70,11 +70,11 @@ Install that APK on an Android phone. Check the catalogue and My Library over mo
 - [x] 7. Signing files and local settings are ignored. No signing file paths were found in Git history. [Ignore rules](.gitignore)
 - [x] 8. Android declares internet and camera permissions, and iOS explains camera and photo access. [Android manifest](android/app/src/main/AndroidManifest.xml) · [iOS settings](ios/Runner/Info.plist)
 - [x] 9. API requests use HTTPS and a 10-second timeout. [API client](lib/core/api/api_client.dart)
-- [ ] 10. Build the signed ARM64 APK with `env/prod.json` and save the certificate check in `docs/`.
-- [ ] 11. Build with obfuscation and archive the matching symbols in `releases/1.1.0+2/`.
-- [ ] 12. Install the APK directly on an Android phone and test it over mobile data.
+- [x] 10. The signed ARM64 APK was built with `env/prod.json`. [Certificate verification](docs/release-certificate.txt)
+- [x] 11. The obfuscated APK and `app.android-arm64.symbols` are archived in `releases/1.1.0+2/`.
+- [ ] 12. The APK was installed directly on an Android phone. Record the mobile data test here.
 - [ ] 13. Check first launch, offline mode, denied photo permissions and screen rotation.
-- [ ] 14. Confirm the version, build, mode, environment and hosts in About and add `docs/screenshot_about_release.png`.
+- [x] 14. About shows version `1.1.0`, build `2002`, release mode, `prod` and the API hosts. [About screenshot](docs/screenshot_about_release.png)
 
 ## Verification
 

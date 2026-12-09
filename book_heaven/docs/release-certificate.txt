@@ -1,0 +1,30 @@
+BookHeaven v1.1.0 Android ARM64
+APK SHA-256: BC900D5D42713CF832822F3699C7589DD35BD82C7B7C1E7B1B5A088B32F6CB06
+
+apksigner verify --verbose
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Number of signers: 1
+
+keytool -printcert (public certificate extracted from the APK)
+Owner: CN=adiya, OU=IT, O=KBTY, L=Almaty, ST=Almaty, C=KZ
+Issuer: CN=adiya, OU=IT, O=KBTY, L=Almaty, ST=Almaty, C=KZ
+Serial number: 63c8843c80d1ce9a
+Valid from: Sun Dec 06 22:16:52 GMT+05:00 2026 until: Thu Apr 23 22:16:52 GMT+05:00 2054
+Certificate fingerprints:
+	 SHA1: 05:1F:32:AC:61:6C:EE:1D:F1:2E:18:53:FF:1C:1C:81:C6:41:0E:C5
+	 SHA256: C6:46:9E:B7:5D:31:C2:A8:4A:3C:45:4E:72:15:ED:ED:BD:30:B5:15:55:04:0E:F0:84:E1:0C:DE:28:80:70:82
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+Version: 3
+
+Extensions: 
+
+#1: ObjectId: 2.5.29.14 Criticality=false
+SubjectKeyIdentifier [
+KeyIdentifier [
+0000: FE 57 D8 E2 AC A4 A5 C4   C8 41 13 0A 71 0F 38 83  .W.......A..q.8.
+0010: 01 66 FE CB                                        .f..
+]
+]
+
