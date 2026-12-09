@@ -27,7 +27,8 @@ Future<void> main() async {
   final auth = AuthModel(secureStore);
   final preferences = await SharedPreferences.getInstance();
   final profile = ProfileRepository(preferences);
-  await Future.wait([auth.restore(), profile.recoverPhoto()]);
+  await auth.restore();
+  await profile.recoverPhoto();
   final settings = SettingsModel(profile);
   final BookRepository repository;
   final SavedBookRepository savedBooks;
@@ -81,14 +82,12 @@ class BookHeavenApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: _seedColor),
-        useMaterial3: true,
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: _seedColor,
           brightness: Brightness.dark,
         ),
-        useMaterial3: true,
       ),
       themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
       home: auth.signedIn ? const CatalogueScreen() : const LoginScreen(),

@@ -26,7 +26,7 @@ void main() {
     expect(reopened.defaultFilter, ReadingStatus.reading);
   });
 
-  test('profile photo is copied to the app folder and restored', () async {
+  test('the latest profile photo is restored after replacement', () async {
     final folder = await Directory.systemTemp.createTemp('profile-photo-test-');
     addTearDown(() => folder.delete(recursive: true));
     final preferences = await SharedPreferences.getInstance();
@@ -37,7 +37,10 @@ void main() {
     final settings = SettingsModel(repository);
     addTearDown(settings.dispose);
 
-    final photoBytes = Uint8List.fromList([1, 2, 3]);
+    await settings.savePhoto(XFile.fromData(Uint8List.fromList([1, 2, 3])));
+    final firstPath = settings.photoPath;
+
+    final photoBytes = Uint8List.fromList([4, 5, 6]);
     await settings.savePhoto(XFile.fromData(photoBytes));
     await preferences.reload();
     final reopened = SettingsModel(repository);
@@ -45,6 +48,8 @@ void main() {
 
     final savedPath = reopened.photoPath;
     expect(savedPath, startsWith(folder.path));
+    expect(savedPath, endsWith('avatar.jpg'));
+    expect(savedPath, firstPath);
     expect(await File(savedPath ?? '').readAsBytes(), photoBytes);
   });
 }

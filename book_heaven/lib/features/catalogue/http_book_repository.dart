@@ -87,8 +87,7 @@ class HttpBookRepository implements BookRepository {
         throw BadResponseException.invalidField('search.docs.${error.field}');
       }
     }
-    final totalField =
-        data['numFound'] == null && data.containsKey('num_found')
+    final totalField = data['numFound'] == null && data.containsKey('num_found')
         ? 'num_found'
         : 'numFound';
     final total = data[totalField];
@@ -100,7 +99,25 @@ class HttpBookRepository implements BookRepository {
       throw BadResponseException.invalidField('search.numFoundExact');
     }
     final bool hasNextPage =
-        books.length == limit && (page * limit < total || totalIsExact == false);
+        books.length == limit &&
+        (page * limit < total || totalIsExact == false);
     return (books: books, hasNextPage: hasNextPage, fromCache: false);
   }
 }
+
+//https://openlibrary.org/search.json?q=harry&page=1&limit=20&fields=key%2Ctitle%2Cauthor_name%2Cfirst_publish_year%2Ccover_i%2Cedition_count
+// {
+// "numFound": 145,
+// "numFoundExact": true,
+// "docs": [
+// {
+// "key": "/works/OL123W",
+// "title": "Example Book",
+// "author_name": ["Example Author"]
+// },
+// {
+// "key": "/works/OL456W",
+// "title": "Another Book"
+// }
+// ]
+// }

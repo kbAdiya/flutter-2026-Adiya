@@ -1,11 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - Use a purple theme and give saved-book details clearer sections for reading status, dates, rating, and notes.
 - Show the last saved catalogue results when Open Library is unreachable.
 - Add Profile & Settings with a saved theme and profile photo.
 - Remember the reading-status filter selected in My Library.
+- Add a clear button to catalogue search and share loading, empty and error views across the two lists.
+- Improve messages for API errors and prevent repeated saves or deletes while a request is in progress.
+- Use the stored demo token for My Library requests and include the resource and field in logs for invalid API data.
 
 ## 1.0.0 — 2026-12-06
 

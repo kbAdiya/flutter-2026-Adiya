@@ -10,96 +10,183 @@ class FakeBookRepository implements BookRepository {
 
   bool shouldFail;
 
-  static const _descriptions = {
+  final List<Book> _books = [
+    const Book(
+      key: '/works/OL82563W',
+      title: "Harry Potter and the Philosopher's Stone",
+      authors: ['J. K. Rowling'],
+      firstPublishYear: 1997,
+      editionCount: 401,
+    ),
+    const Book(
+      key: '/works/OL45883W',
+      title: 'Pride and Prejudice',
+      authors: ['Jane Austen'],
+      firstPublishYear: 1813,
+    ),
+    const Book(
+      key: '/works/OL27448W',
+      title: 'The Great Gatsby',
+      authors: ['F. Scott Fitzgerald'],
+      firstPublishYear: 1925,
+    ),
+    const Book(
+      key: '/fake/vol-1',
+      title: 'The Hobbit',
+      authors: ['J. R. R. Tolkien'],
+    ),
+    const Book(
+      key: '/fake/vol-2',
+      title: 'A Wizard of Earthsea',
+      authors: ['Ursula K. Le Guin'],
+    ),
+    const Book(
+      key: '/fake/vol-3',
+      title: 'Howl’s Moving Castle',
+      authors: ['Diana Wynne Jones'],
+    ),
+    const Book(
+      key: '/fake/vol-4',
+      title: 'The Last Unicorn',
+      authors: ['Peter S. Beagle'],
+    ),
+    const Book(
+      key: '/fake/vol-5',
+      title: 'The Night Circus',
+      authors: ['Erin Morgenstern'],
+    ),
+    const Book(
+      key: '/fake/vol-6',
+      title: 'Jane Eyre',
+      authors: ['Charlotte Brontë'],
+    ),
+    const Book(
+      key: '/fake/vol-7',
+      title: 'North and South',
+      authors: ['Elizabeth Gaskell'],
+    ),
+    const Book(
+      key: '/fake/vol-8',
+      title: 'The Notebook',
+      authors: ['Nicholas Sparks'],
+    ),
+    const Book(
+      key: '/fake/vol-9',
+      title: 'Red, White & Royal Blue',
+      authors: ['Casey McQuiston'],
+    ),
+    const Book(
+      key: '/fake/vol-10',
+      title: 'Book Lovers',
+      authors: ['Emily Henry'],
+    ),
+    const Book(
+      key: '/fake/vol-11',
+      title: 'The Hound of the Baskervilles',
+      authors: ['Arthur Conan Doyle'],
+    ),
+    const Book(
+      key: '/fake/vol-12',
+      title: 'The Moonstone',
+      authors: ['Wilkie Collins'],
+    ),
+    const Book(
+      key: '/fake/vol-13',
+      title: 'The Big Sleep',
+      authors: ['Raymond Chandler'],
+    ),
+    const Book(
+      key: '/fake/vol-14',
+      title: 'Murder on the Orient Express',
+      authors: ['Agatha Christie'],
+    ),
+    const Book(
+      key: '/fake/vol-15',
+      title: 'The Thursday Murder Club',
+      authors: ['Richard Osman'],
+    ),
+    const Book(key: '/fake/vol-16', title: 'Dune', authors: ['Frank Herbert']),
+    const Book(
+      key: '/fake/vol-17',
+      title: 'Foundation',
+      authors: ['Isaac Asimov'],
+    ),
+    const Book(
+      key: '/fake/vol-18',
+      title: 'The Time Machine',
+      authors: ['H. G. Wells'],
+    ),
+    const Book(
+      key: '/fake/vol-19',
+      title: 'The Martian',
+      authors: ['Andy Weir'],
+    ),
+    const Book(
+      key: '/fake/vol-20',
+      title: 'The Left Hand of Darkness',
+      authors: ['Ursula K. Le Guin'],
+    ),
+    const Book(key: '/fake/vol-21', title: 'Cosmos', authors: ['Carl Sagan']),
+  ];
+
+  final Map<String, CatalogueCategory> _genres = {
+    '/works/OL82563W': CatalogueCategory.fantasy,
+    '/works/OL45883W': CatalogueCategory.romance,
+    '/works/OL27448W': CatalogueCategory.all,
+
+    '/fake/vol-1': CatalogueCategory.fantasy,
+    '/fake/vol-2': CatalogueCategory.fantasy,
+    '/fake/vol-3': CatalogueCategory.fantasy,
+    '/fake/vol-4': CatalogueCategory.fantasy,
+    '/fake/vol-5': CatalogueCategory.fantasy,
+
+    '/fake/vol-6': CatalogueCategory.romance,
+    '/fake/vol-7': CatalogueCategory.romance,
+    '/fake/vol-8': CatalogueCategory.romance,
+    '/fake/vol-9': CatalogueCategory.romance,
+    '/fake/vol-10': CatalogueCategory.romance,
+
+    '/fake/vol-11': CatalogueCategory.mystery,
+    '/fake/vol-12': CatalogueCategory.mystery,
+    '/fake/vol-13': CatalogueCategory.mystery,
+    '/fake/vol-14': CatalogueCategory.mystery,
+    '/fake/vol-15': CatalogueCategory.mystery,
+
+    '/fake/vol-16': CatalogueCategory.sciFi,
+    '/fake/vol-17': CatalogueCategory.sciFi,
+    '/fake/vol-18': CatalogueCategory.sciFi,
+    '/fake/vol-19': CatalogueCategory.sciFi,
+    '/fake/vol-20': CatalogueCategory.sciFi,
+  };
+
+  final Map<String, String> _descriptions = {
     '/works/OL82563W': 'Harry discovers that he is a wizard and begins his first year at Hogwarts.',
+
     '/works/OL45883W': 'Elizabeth Bennet and Mr. Darcy reconsider their first impressions of each other.',
+
     '/works/OL27448W': 'Nick Carraway meets a wealthy neighbor whose parties hide a longing for the past.',
   };
 
-  @override
-  Future<BookDetails> getDetails(Book book) async {
+  void _simulateRequest() {
     if (shouldFail) {
       throw const BadResponseException('fake response');
     }
-    final description = _descriptions[book.key];
-    return BookDetails(
-      bookDescription: description == null
-          ? null
-          : BookDescription(description),
-    );
   }
 
-  static final _books = <({Book book, CatalogueCategory? genre})>[
-    (
-      genre: CatalogueCategory.fantasy,
-      book: const Book(
-        key: '/works/OL82563W',
-        title: "Harry Potter and the Philosopher's Stone",
-        authors: <String>['J. K. Rowling'],
-        firstPublishYear: 1997,
-        editionCount: 401,
-      ),
-    ),
-    (
-      genre: CatalogueCategory.romance,
-      book: const Book(
-        key: '/works/OL45883W',
-        title: 'Pride and Prejudice',
-        authors: <String>['Jane Austen'],
-        firstPublishYear: 1813,
-      ),
-    ),
-    (
-      genre: CatalogueCategory.all,
-      book: const Book(
-        key: '/works/OL27448W',
-        title: 'The Great Gatsby',
-        authors: <String>['F. Scott Fitzgerald'],
-        firstPublishYear: 1925,
-      ),
-    ),
-    for (final (index, sample) in _samples.indexed)
-      (
-        genre: sample.$1,
-        book: Book(
-          key: '/fake/vol-${index + 1}',
-          title: sample.$2,
-          authors: [sample.$3],
-        ),
-      ),
-  ];
+  @override
+  Future<BookDetails> getDetails(Book book) async {
+    _simulateRequest();
 
-  static const _samples = [
-    (CatalogueCategory.fantasy, 'The Hobbit', 'J. R. R. Tolkien'),
-    (CatalogueCategory.fantasy, 'A Wizard of Earthsea', 'Ursula K. Le Guin'),
-    (CatalogueCategory.fantasy, 'Howl’s Moving Castle', 'Diana Wynne Jones'),
-    (CatalogueCategory.fantasy, 'The Last Unicorn', 'Peter S. Beagle'),
-    (CatalogueCategory.fantasy, 'The Night Circus', 'Erin Morgenstern'),
-    (CatalogueCategory.romance, 'Jane Eyre', 'Charlotte Brontë'),
-    (CatalogueCategory.romance, 'North and South', 'Elizabeth Gaskell'),
-    (CatalogueCategory.romance, 'The Notebook', 'Nicholas Sparks'),
-    (CatalogueCategory.romance, 'Red, White & Royal Blue', 'Casey McQuiston'),
-    (CatalogueCategory.romance, 'Book Lovers', 'Emily Henry'),
-    (
-      CatalogueCategory.mystery,
-      'The Hound of the Baskervilles',
-      'Arthur Conan Doyle',
-    ),
-    (CatalogueCategory.mystery, 'The Moonstone', 'Wilkie Collins'),
-    (CatalogueCategory.mystery, 'The Big Sleep', 'Raymond Chandler'),
-    (
-      CatalogueCategory.mystery,
-      'Murder on the Orient Express',
-      'Agatha Christie',
-    ),
-    (CatalogueCategory.mystery, 'The Thursday Murder Club', 'Richard Osman'),
-    (CatalogueCategory.sciFi, 'Dune', 'Frank Herbert'),
-    (CatalogueCategory.sciFi, 'Foundation', 'Isaac Asimov'),
-    (CatalogueCategory.sciFi, 'The Time Machine', 'H. G. Wells'),
-    (CatalogueCategory.sciFi, 'The Martian', 'Andy Weir'),
-    (CatalogueCategory.sciFi, 'The Left Hand of Darkness', 'Ursula K. Le Guin'),
-    (null, 'Cosmos', 'Carl Sagan'),
-  ];
+    final description = _descriptions[book.key];
+
+    BookDescription? bookDescription;
+
+    if (description != null) {
+      bookDescription = BookDescription(description);
+    }
+
+    return BookDetails(bookDescription: bookDescription);
+  }
 
   @override
   Future<BookPage> search(
@@ -107,27 +194,33 @@ class FakeBookRepository implements BookRepository {
     CatalogueCategory category = CatalogueCategory.all,
     int page = 1,
   }) async {
-    if (shouldFail) {
-      throw const BadResponseException('fake response');
-    }
+    _simulateRequest();
+
     final String normalizedQuery = query.trim().toLowerCase();
+
     final List<Book> matches = [];
-    for (final entry in _books) {
-      if (category != CatalogueCategory.all && entry.genre != category) {
+
+    for (final book in _books) {
+      final genre = _genres[book.key];
+
+      if (category != CatalogueCategory.all && genre != category) {
         continue;
       }
-      if (normalizedQuery.isEmpty && entry.genre == null) {
+
+      if (normalizedQuery.isEmpty && genre == null) {
         continue;
       }
-      final book = entry.book;
+
       if (normalizedQuery.isEmpty ||
           book.title.toLowerCase().contains(normalizedQuery) ||
           book.authorLabel.toLowerCase().contains(normalizedQuery)) {
         matches.add(book);
       }
     }
+
     const int limit = BookRepository.pageSize;
     final int start = (page - 1) * limit;
+
     return (
       books: matches.skip(start).take(limit).toList(),
       hasNextPage: start + limit < matches.length,

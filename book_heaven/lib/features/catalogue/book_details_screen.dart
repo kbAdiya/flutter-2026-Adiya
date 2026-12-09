@@ -78,7 +78,6 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   Widget build(BuildContext context) {
     final book = widget.book;
     final path = book.workPath;
-    // Rebuild when this book is saved or removed from the library.
     final alreadySaved = context.select<LibraryModel, bool>(
       (library) => library.containsBook(book.key),
     );

@@ -16,7 +16,7 @@ Adiya develops BookHeaven as a solo project and commits changes to `main`.
 Adiya works on the screens, models, repositories, tests and Android release. The output below was recorded before the final release. Update it on the day of the defence with `git shortlog -sn HEAD -- .` from the `book_heaven` directory.
 
 ```text
-18  kbAdiya
+19  kbAdiya
 ```
 
 ## APIs

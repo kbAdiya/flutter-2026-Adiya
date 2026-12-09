@@ -76,33 +76,19 @@ class ProfileRepository {
 
   Future<String> savePhoto(XFile image) async {
     final folder = await directory();
-    final prefix = '${folder.path}${Platform.pathSeparator}profile-photo-';
-    final oldPath = photoPath;
-    final newPath = '$prefix${DateTime.now().microsecondsSinceEpoch}';
-    await image.saveTo(newPath);
-    try {
-      await _write(_preferences.setString(_photoKey, newPath));
-    } on PlatformException {
-      await _deletePhoto(newPath);
-      rethrow;
+    final path = '${folder.path}${Platform.pathSeparator}avatar.jpg';
+    final pending = File('$path.tmp');
+    await image.saveTo(pending.path);
+    await pending.rename(path);
+    if (photoPath != path) {
+      await _write(_preferences.setString(_photoKey, path));
     }
-    if (oldPath != null && oldPath.startsWith(prefix) && oldPath != newPath) {
-      await _deletePhoto(oldPath);
-    }
-    return newPath;
+    return path;
   }
 
   Future<void> _write(Future<bool> result) async {
     if (!await result) {
       throw PlatformException(code: 'profile-preferences-write');
-    }
-  }
-
-  Future<void> _deletePhoto(String path) async {
-    try {
-      await File(path).delete();
-    } on FileSystemException {
-      return;
     }
   }
 }

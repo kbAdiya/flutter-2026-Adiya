@@ -20,6 +20,7 @@ class ProfilePhoto extends StatefulWidget {
 class _ProfilePhotoState extends State<ProfilePhoto> {
   final _picker = ImagePicker();
   bool _busy = false;
+  int _photoVersion = 0;
 
   Future<bool> _hasPermission(ImageSource source) async {
     Permission? permission;
@@ -93,6 +94,13 @@ class _ProfilePhotoState extends State<ProfilePhoto> {
       );
       if (photo != null) {
         await settings.savePhoto(photo);
+        final path = settings.photoPath;
+        if (path != null) {
+          await FileImage(File(path)).evict();
+        }
+        if (mounted) {
+          setState(() => _photoVersion++);
+        }
       }
     } on PlatformException {
       _message('Could not select or save the photo.');
@@ -124,6 +132,7 @@ class _ProfilePhotoState extends State<ProfilePhoto> {
               ? placeholder
               : Image.file(
                   File(path),
+                  key: ValueKey((path, _photoVersion)),
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => placeholder,
                 ),

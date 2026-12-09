@@ -2,10 +2,17 @@
 
 BookHeaven is a Flutter app for finding books and keeping a reading list with ratings and notes.
 
+## Screenshots
+
+| Catalogue | My Library | Saved book |
+| --- | --- | --- |
+| <img src="docs/5240443839175142142.jpg" alt="Book catalogue" width="180"> | <img src="docs/5240443839175142140.jpg" alt="My Library" width="180"> | <img src="docs/5240443839175142141.jpg" alt="Saved book details" width="180"> |
+
+Add the fourth screenshot, `docs/screenshot_about_release.png`, after checking About on the installed release APK.
 
 ## Demo video
 
-Record about two minutes on the phone. Show sign-in, search, saving a book and changing its reading status in My Library. Add the recording to `docs/` or link to it here.
+[Watch the BookHeaven demo](docs/video5240443838715177046.mp4).
 
 ## Start
 1. Open the `book_heaven/` directory and run `flutter pub get`.
@@ -25,7 +32,7 @@ Sign in with a demo email such as `demo@example.com` and a sample password of at
 The info button in the catalogue opens About. It shows the installed version and build number, build mode, environment, API hosts and licences.
 
 - `env/dev.json` and `env/prod.json` set the environment name and real API mode. Supply the MockAPI address separately from `env/dev.local.json`.
-- Android uses the application ID `kz.adiya.bookheaven`. Release builds read `android/key.properties` to locate the keystore stored outside the project.
+- Android uses the application ID `kz.adiya.bookheaven`. Release builds read `android/key.properties` to locate the keystore stored outside the project. Use the same keystore as `v1.0.0` for the update.
 
 If you are setting up signing for the first time, create the key in PowerShell:
 
@@ -42,7 +49,7 @@ keyAlias=bookheaven
 keyPassword=YOUR_KEY_PASSWORD
 ```
 
-For the next release, set `version: 1.1.0+2` in `pubspec.yaml` before building the production APK from the BookHeaven directory.
+The app version is `1.1.0+2`. Build the production APK from the BookHeaven directory.
 
 ```cmd
 flutter build apk --release --target-platform=android-arm64 --split-per-abi --obfuscate --split-debug-info=releases/1.1.0+2/symbols --dart-define-from-file=env/dev.local.json --dart-define-from-file=env/prod.json
@@ -50,17 +57,17 @@ flutter build apk --release --target-platform=android-arm64 --split-per-abi --ob
 
 Copy `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` to `releases/1.1.0+2/` alongside the `symbols/` folder from the same build. This ARM64-only build produces `app.android-arm64.symbols`. Keep earlier APKs and matching symbols in their own version folders.
 
-Install that APK on an Android phone. Check the catalogue and My Library over mobile data, and open About to confirm `1.1.0`, `release`, `prod`, `Real` and the API hosts. Record the build number shown on the phone. Attach the APK to GitHub Release `v1.1.0` and update the [changelog](CHANGELOG.md).
+Install that APK on an Android phone. Check the catalogue and My Library over mobile data, and open About to confirm `1.1.0`, `release`, `prod`, `Real` and the API hosts. Record the build number shown on the phone. Attach the APK to GitHub Release `v1.1.0` and use the [1.1.0 changelog entry](CHANGELOG.md#110) for the release notes.
 
 ## Final release checklist
 
 - [x] 1. The Android application ID is `kz.adiya.bookheaven`. [Gradle config](android/app/build.gradle.kts)
-- [ ] 2. Update the app version and build number to `1.1.0+2`. [Version file](pubspec.yaml)
+- [x] 2. The app version and build number are `1.1.0+2`. [Version file](pubspec.yaml)
 - [x] 3. The Android app has the BookHeaven name and a custom icon. [Manifest](android/app/src/main/AndroidManifest.xml) · [Adaptive icon](android/app/src/main/res/mipmap-anydpi-v26/bookheaven_launcher.xml)
 - [x] 4. The app has a custom splash screen, including Android 12 and later. [Splash setup](android/app/src/main/res/values-v31/styles.xml)
-- [ ] 5. Run analysis, formatting, tests and the layer check. Add the results under Verification.
+- [x] 5. Analysis, formatting, tests and the layer check passed. [Results](#verification)
 - [x] 6. Dart code uses debug-only logs through `kDebugMode`. [API request logging](lib/core/api/api_client.dart)
-- [ ] 7. Check that signing files and credentials are absent from Git history. [Ignore rules](.gitignore)
+- [x] 7. Signing files and local settings are ignored. No signing file paths were found in Git history. [Ignore rules](.gitignore)
 - [x] 8. Android declares internet and camera permissions, and iOS explains camera and photo access. [Android manifest](android/app/src/main/AndroidManifest.xml) · [iOS settings](ios/Runner/Info.plist)
 - [x] 9. API requests use HTTPS and a 10-second timeout. [API client](lib/core/api/api_client.dart)
 - [ ] 10. Build the signed ARM64 APK with `env/prod.json` and save the certificate check in `docs/`.
@@ -80,7 +87,21 @@ flutter test --no-pub
 & "C:\Program Files\Git\bin\bash.exe" tool/check_layers.sh
 ```
 
-Add the actual analysis and formatting output and the offline test result here after running the checks.
+Results recorded on 2026-12-09.
+
+```text
+flutter test
+00:20 +19: All tests passed!
+
+flutter analyze
+No issues found! (ran in 96.6s)
+
+dart format --output=none --set-exit-if-changed .
+Formatted 51 files (0 changed) in 3.24 seconds.
+
+bash tool/check_layers.sh
+No output. Exit code 0.
+```
 
 ## Status
 BookHeaven has a searchable Open Library catalogue, book details, and saved-book CRUD through MockAPI. Local fake repositories let you try both features offline.

@@ -94,7 +94,8 @@ class ApiClient {
   }
 
   Future<http.Response> _send(http.Request request) async {
-    final stopwatch = Stopwatch()..start();
+    final stopwatch = Stopwatch();
+    stopwatch.start();
     int? statusCode;
     try {
       final response = await _client

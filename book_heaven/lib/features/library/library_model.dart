@@ -54,23 +54,21 @@ class LibraryModel extends ChangeNotifier {
 
   Future<SavedBook> _createUnique(SavedBook draft) async {
     final key = _bookKey(draft.bookId);
+
     if (!_creating.add(key)) {
       throw const DuplicateSavedBookException();
     }
+
     try {
-      // The server may have a newer copy than the list shown on this device.
       final currentBooks = await _repository.getAll();
-      for (final book in currentBooks) {
-        if (_bookKey(book.bookId) == key) {
-          if (!containsBook(book.bookId)) {
-            books = [book, ...books];
-            if (!_disposed) {
-              notifyListeners();
-            }
-          }
-          throw const DuplicateSavedBookException();
-        }
+      final alreadySaved = currentBooks.any(
+        (book) => _bookKey(book.bookId) == key,
+      );
+
+      if (alreadySaved) {
+        throw const DuplicateSavedBookException();
       }
+
       return await _repository.create(draft);
     } finally {
       _creating.remove(key);
